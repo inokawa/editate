@@ -16,4 +16,5 @@ export default {
       },
     });
   },
+  storySorts: [{ order: ["basics", ["structured", "plain"], "advanced"] }],
 };
