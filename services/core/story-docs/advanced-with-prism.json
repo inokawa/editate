@@ -1,0 +1,21 @@
+{
+  "components": {
+    "advanced-with-prism": {
+      "id": "advanced-with-prism",
+      "name": "createPlainEditor",
+      "path": "./stories/advanced/With Prism.stories.tsx",
+      "import": "import { createPlainEditor } from 'editate';",
+      "stories": {
+        "advanced-with-prism--with-prism": {
+          "id": "advanced-with-prism--with-prism",
+          "name": "With Prism",
+          "snippet": "const WithPrism = () => {\n  const [text, setText] = useState(\n    `import React, { useState } from \"react\";\n\nfunction Example() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>You clicked {count} times</p>\n      <button onClick={() => setCount(count + 1)}>\n        Click me\n      </button>\n    </div>\n  );\n}`,\n  );\n\n  const editor = useMemo(\n    () => createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),\n    [],\n  );\n  // the lines are keyed by node id, so the doc is needed in addition to the text\n  const [doc, setDoc] = useState(() => editor.doc);\n  useEffect(() => editor.on(\"change\", () => setDoc(editor.doc)), []);\n\n  const ref = useRef<HTMLPreElement>(null);\n  useEffect(() => {\n    if (!ref.current) return;\n    return editor.input(ref.current);\n  }, []);\n\n  return (\n    <pre ref={ref} className=\"language-jsx\" style={{ padding: 4 }}>\n      {tokenizeLines(text).map((line, i) => (\n        <div key={NodeId(editor, doc.children[i]!)}>\n          {line.length ? (\n            line.map((seg, j) => (\n              <span key={j} className={seg.className}>\n                {seg.text}\n              </span>\n            ))\n          ) : (\n            <br />\n          )}\n        </div>\n      ))}\n    </pre>\n  );\n};",
+          "template": [
+            "const WithPrism = () => {\n  const [text, setText] = useState(\n    `import React, { useState } from \"react\";\n\nfunction Example() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>You clicked {count} times</p>\n      <button onClick={() => setCount(count + 1)}>\n        Click me\n      </button>\n    </div>\n  );\n}`,\n  );\n\n  const editor = useMemo(\n    () => createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),\n    [],\n  );\n  // the lines are keyed by node id, so the doc is needed in addition to the text\n  const [doc, setDoc] = useState(() => editor.doc);\n  useEffect(() => editor.on(\"change\", () => setDoc(editor.doc)), []);\n\n  const ref = useRef<HTMLPreElement>(null);\n  useEffect(() => {\n    if (!ref.current) return;\n    return editor.input(ref.current);\n  }, []);\n\n  return (\n    <pre ref={ref} className=\"language-jsx\" style={{ padding: 4 }}>\n      {tokenizeLines(text).map((line, i) => (\n        <div key={NodeId(editor, doc.children[i]!)}>\n          {line.length ? (\n            line.map((seg, j) => (\n              <span key={j} className={seg.className}>\n                {seg.text}\n              </span>\n            ))\n          ) : (\n            <br />\n          )}\n        </div>\n      ))}\n    </pre>\n  );\n};"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

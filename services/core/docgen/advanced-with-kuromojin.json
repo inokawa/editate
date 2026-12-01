@@ -1,0 +1,258 @@
+{
+  "components": {
+    "advanced-with-kuromojin": {
+      "id": "advanced-with-kuromojin",
+      "path": "./stories/advanced/With Kuromojin.stories.tsx",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "createPlainEditor",
+        "exportName": "createPlainEditor",
+        "filePath": "src/index.ts",
+        "props": {
+          "text": {
+            "name": "text",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "Initial document text.",
+            "defaultValue": null,
+            "parent": {
+              "name": "PlainEditorOptions",
+              "fileName": "src/presets/plain.ts"
+            },
+            "declarations": [
+              {
+                "name": "PlainEditorOptions",
+                "fileName": "src/presets/plain.ts"
+              }
+            ]
+          },
+          "singleline": {
+            "name": "singleline",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "TODO",
+            "defaultValue": null,
+            "parent": {
+              "name": "PlainEditorOptions",
+              "fileName": "src/presets/plain.ts"
+            },
+            "declarations": [
+              {
+                "name": "PlainEditorOptions",
+                "fileName": "src/presets/plain.ts"
+              }
+            ]
+          },
+          "onChange": {
+            "name": "onChange",
+            "required": true,
+            "type": {
+              "name": "(text: string) => void"
+            },
+            "description": "Callback invoked when document changes.",
+            "defaultValue": null,
+            "parent": {
+              "name": "PlainEditorOptions",
+              "fileName": "src/presets/plain.ts"
+            },
+            "declarations": [
+              {
+                "name": "PlainEditorOptions",
+                "fileName": "src/presets/plain.ts"
+              }
+            ]
+          },
+          "readonly": {
+            "name": "readonly",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "The state editable or not.",
+            "defaultValue": null,
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "isBlock": {
+            "name": "isBlock",
+            "required": false,
+            "type": {
+              "name": "(node: HTMLElement) => boolean"
+            },
+            "description": "TODO",
+            "defaultValue": null,
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "onWarn": {
+            "name": "onWarn",
+            "required": false,
+            "type": {
+              "name": "(message: string) => void"
+            },
+            "description": "Callback invoked when errors happen.",
+            "defaultValue": {
+              "value": "console.warn"
+            },
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "onError": {
+            "name": "onError",
+            "required": false,
+            "type": {
+              "name": "(message: string) => never"
+            },
+            "description": "Callback invoked when errors happen.",
+            "defaultValue": {
+              "value": "`throw new Error(message)`"
+            },
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "text": {
+          "name": "text",
+          "description": "Initial document text.",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "singleline": {
+          "name": "singleline",
+          "description": "TODO",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "onChange": {
+          "name": "onChange",
+          "description": "Callback invoked when document changes.",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "(text: string) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(text: string) => void"
+            }
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "description": "The state editable or not.",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "isBlock": {
+          "name": "isBlock",
+          "description": "TODO",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(node: HTMLElement) => boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "(node: HTMLElement) => boolean"
+            }
+          }
+        },
+        "onWarn": {
+          "name": "onWarn",
+          "description": "Callback invoked when errors happen.",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(message: string) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(message: string) => void"
+            },
+            "defaultValue": {
+              "summary": "console.warn"
+            }
+          }
+        },
+        "onError": {
+          "name": "onError",
+          "description": "Callback invoked when errors happen.",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(message: string) => never"
+          },
+          "table": {
+            "type": {
+              "summary": "(message: string) => never"
+            },
+            "defaultValue": {
+              "summary": "`throw new Error(message)`"
+            }
+          }
+        }
+      }
+    }
+  }
+}

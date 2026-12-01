@@ -1,0 +1,21 @@
+{
+  "components": {
+    "advanced-with-linkifyjs": {
+      "id": "advanced-with-linkifyjs",
+      "name": "createPlainEditor",
+      "path": "./stories/advanced/With Linkifyjs.stories.tsx",
+      "import": "import { createPlainEditor } from 'editate';",
+      "stories": {
+        "advanced-with-linkifyjs--with-linkifyjs": {
+          "id": "advanced-with-linkifyjs--with-linkifyjs",
+          "name": "With Linkifyjs",
+          "snippet": "const WithLinkifyjs = () => {\n  const [text, setText] = useState(\n    `Click this url https://github.com/inokawa/editate !`,\n  );\n\n  const ref = useRef<HTMLDivElement>(null);\n  useEffect(() => {\n    if (!ref.current) return;\n    return createPlainEditor({\n      text,\n      onChange: setText,\n    }).input(ref.current);\n  }, []);\n\n  return (\n    <div ref={ref} style={{ background: \"white\", padding: 4 }}>\n      {text.split(\"\\n\").map((line, i) => {\n        const tokens = linkify.find(line);\n        const spans: ReactElement[] = [];\n        let endIndex = 0;\n        let j = 0;\n        for (; j < tokens.length; j++) {\n          const t = tokens[j];\n          spans.push(<span key={j}>{line.slice(endIndex, t.start)}</span>);\n          spans.push(\n            <Link key={j + \"_link\"} href={t.href}>\n              {line.slice(t.start, t.end)}\n            </Link>,\n          );\n          endIndex = t.end;\n        }\n        spans.push(<span key={j}>{line.slice(endIndex)}</span>);\n\n        return <div key={i}>{line ? spans : <br />}</div>;\n      })}\n    </div>\n  );\n};",
+          "template": [
+            "const WithLinkifyjs = () => {\n  const [text, setText] = useState(\n    `Click this url https://github.com/inokawa/editate !`,\n  );\n\n  const ref = useRef<HTMLDivElement>(null);\n  useEffect(() => {\n    if (!ref.current) return;\n    return createPlainEditor({\n      text,\n      onChange: setText,\n    }).input(ref.current);\n  }, []);\n\n  return (\n    <div ref={ref} style={{ background: \"white\", padding: 4 }}>\n      {text.split(\"\\n\").map((line, i) => {\n        const tokens = linkify.find(line);\n        const spans: ReactElement[] = [];\n        let endIndex = 0;\n        let j = 0;\n        for (; j < tokens.length; j++) {\n          const t = tokens[j];\n          spans.push(<span key={j}>{line.slice(endIndex, t.start)}</span>);\n          spans.push(\n            <Link key={j + \"_link\"} href={t.href}>\n              {line.slice(t.start, t.end)}\n            </Link>,\n          );\n          endIndex = t.end;\n        }\n        spans.push(<span key={j}>{line.slice(endIndex)}</span>);\n\n        return <div key={i}>{line ? spans : <br />}</div>;\n      })}\n    </div>\n  );\n};"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

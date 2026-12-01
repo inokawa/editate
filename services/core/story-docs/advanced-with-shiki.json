@@ -1,0 +1,21 @@
+{
+  "components": {
+    "advanced-with-shiki": {
+      "id": "advanced-with-shiki",
+      "name": "createPlainEditor",
+      "path": "./stories/advanced/With Shiki.stories.tsx",
+      "import": "import { createPlainEditor } from 'editate';",
+      "stories": {
+        "advanced-with-shiki--with-shiki": {
+          "id": "advanced-with-shiki--with-shiki",
+          "name": "With Shiki",
+          "snippet": "const WithShiki = () => {\n  const [text, setText] = useState(\n    `import React, { useState } from \"react\";\n\nfunction Example() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>You clicked {count} times</p>\n      <button onClick={() => setCount(count + 1)}>\n        Click me\n      </button>\n    </div>\n  );\n}`,\n  );\n\n  const editor = useMemo(\n    () => createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),\n    [],\n  );\n  // the lines are keyed by node id, so the doc is needed in addition to the text\n  const [doc, setDoc] = useState(() => editor.doc);\n  useEffect(() => editor.on(\"change\", () => setDoc(editor.doc)), []);\n\n  const [highlighter, setHighlighter] = useState<Highlighter | null>(null);\n  useEffect(() => {\n    let disposed = false;\n    createHighlighter({ themes: [THEME], langs: [\"jsx\"] }).then((h) => {\n      if (disposed) {\n        h.dispose();\n        return;\n      }\n      setHighlighter(h);\n    });\n    return () => {\n      disposed = true;\n    };\n  }, []);\n\n  const ref = useRef<HTMLPreElement>(null);\n  useEffect(() => {\n    if (!highlighter || !ref.current) return;\n    return editor.input(ref.current);\n  }, [highlighter]);\n\n  if (!highlighter) return null;\n\n  const { tokens, bg, fg } = highlighter.codeToTokens(text, {\n    lang: \"jsx\",\n    theme: THEME,\n  });\n\n  return (\n    <pre\n      ref={ref}\n      style={{\n        background: bg,\n        color: fg,\n        padding: 4,\n      }}\n    >\n      {tokens.map((line, i) => (\n        <div key={NodeId(editor, doc.children[i]!)}>\n          {line.length ? (\n            line.map((t, j) => (\n              <span key={j} style={{ color: t.color }}>\n                {t.content}\n              </span>\n            ))\n          ) : (\n            <br />\n          )}\n        </div>\n      ))}\n    </pre>\n  );\n};",
+          "template": [
+            "const WithShiki = () => {\n  const [text, setText] = useState(\n    `import React, { useState } from \"react\";\n\nfunction Example() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>You clicked {count} times</p>\n      <button onClick={() => setCount(count + 1)}>\n        Click me\n      </button>\n    </div>\n  );\n}`,\n  );\n\n  const editor = useMemo(\n    () => createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),\n    [],\n  );\n  // the lines are keyed by node id, so the doc is needed in addition to the text\n  const [doc, setDoc] = useState(() => editor.doc);\n  useEffect(() => editor.on(\"change\", () => setDoc(editor.doc)), []);\n\n  const [highlighter, setHighlighter] = useState<Highlighter | null>(null);\n  useEffect(() => {\n    let disposed = false;\n    createHighlighter({ themes: [THEME], langs: [\"jsx\"] }).then((h) => {\n      if (disposed) {\n        h.dispose();\n        return;\n      }\n      setHighlighter(h);\n    });\n    return () => {\n      disposed = true;\n    };\n  }, []);\n\n  const ref = useRef<HTMLPreElement>(null);\n  useEffect(() => {\n    if (!highlighter || !ref.current) return;\n    return editor.input(ref.current);\n  }, [highlighter]);\n\n  if (!highlighter) return null;\n\n  const { tokens, bg, fg } = highlighter.codeToTokens(text, {\n    lang: \"jsx\",\n    theme: THEME,\n  });\n\n  return (\n    <pre\n      ref={ref}\n      style={{\n        background: bg,\n        color: fg,\n        padding: 4,\n      }}\n    >\n      {tokens.map((line, i) => (\n        <div key={NodeId(editor, doc.children[i]!)}>\n          {line.length ? (\n            line.map((t, j) => (\n              <span key={j} style={{ color: t.color }}>\n                {t.content}\n              </span>\n            ))\n          ) : (\n            <br />\n          )}\n        </div>\n      ))}\n    </pre>\n  );\n};"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

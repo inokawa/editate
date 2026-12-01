@@ -1,0 +1,21 @@
+{
+  "components": {
+    "advanced-with-remark": {
+      "id": "advanced-with-remark",
+      "name": "createPlainEditor",
+      "path": "./stories/advanced/With Remark.stories.tsx",
+      "import": "import { createPlainEditor } from 'editate';",
+      "stories": {
+        "advanced-with-remark--with-remark": {
+          "id": "advanced-with-remark--with-remark",
+          "name": "With Remark",
+          "snippet": "const WithRemark = () => {\n  const [text, setText] = useState(\n    \"# Hello world\\n\\nThis text is markdown.\\n*Emphasis*, **importance**, and ~~strikethrough~~.\\n\\n> Quote with `inline code`.\\n\\n- List with a [link](https://example.com)\\n\\n```js\\nconst code = 'block';\\n```\\n\\n---\",\n  );\n\n  const ref = useRef<HTMLDivElement>(null);\n  useEffect(() => {\n    if (!ref.current) return;\n    return createPlainEditor({\n      text,\n      isBlock: (n) => !!n.dataset.block,\n      onChange: setText,\n    }).input(ref.current);\n  }, []);\n\n  return (\n    <div\n      ref={ref}\n      style={{\n        background: \"white\",\n        border: \"solid 1px #ccc\",\n        borderRadius: 8,\n        maxWidth: 640,\n        minHeight: 160,\n        padding: 16,\n        fontFamily:\n          \"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif\",\n        fontSize: 15,\n        lineHeight: 1.6,\n      }}\n    >\n      {processor.processSync(text).result}\n    </div>\n  );\n};",
+          "template": [
+            "const WithRemark = () => {\n  const [text, setText] = useState(\n    \"# Hello world\\n\\nThis text is markdown.\\n*Emphasis*, **importance**, and ~~strikethrough~~.\\n\\n> Quote with `inline code`.\\n\\n- List with a [link](https://example.com)\\n\\n```js\\nconst code = 'block';\\n```\\n\\n---\",\n  );\n\n  const ref = useRef<HTMLDivElement>(null);\n  useEffect(() => {\n    if (!ref.current) return;\n    return createPlainEditor({\n      text,\n      isBlock: (n) => !!n.dataset.block,\n      onChange: setText,\n    }).input(ref.current);\n  }, []);\n\n  return (\n    <div\n      ref={ref}\n      style={{\n        background: \"white\",\n        border: \"solid 1px #ccc\",\n        borderRadius: 8,\n        maxWidth: 640,\n        minHeight: 160,\n        padding: 16,\n        fontFamily:\n          \"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif\",\n        fontSize: 15,\n        lineHeight: 1.6,\n      }}\n    >\n      {processor.processSync(text).result}\n    </div>\n  );\n};"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

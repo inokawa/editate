@@ -1,0 +1,21 @@
+{
+  "components": {
+    "advanced-with-kuromojin": {
+      "id": "advanced-with-kuromojin",
+      "name": "createPlainEditor",
+      "path": "./stories/advanced/With Kuromojin.stories.tsx",
+      "import": "import { createPlainEditor } from 'editate';",
+      "stories": {
+        "advanced-with-kuromojin--with-kuromojin": {
+          "id": "advanced-with-kuromojin--with-kuromojin",
+          "name": "With Kuromojin",
+          "snippet": "const WithKuromojin = () => {\n  const [tokenizer, setTokenizer] = useState<Tokenizer | string | null>(null);\n\n  useEffect(() => {\n    (async () => {\n      const tokenizer = await getTokenizer();\n      setTokenizer(tokenizer);\n    })().catch((e) => {\n      setTokenizer(e.toString());\n    });\n  }, []);\n\n  if (!tokenizer) {\n    return <div>{\"Loading dictionaries\"}</div>;\n  }\n  if (typeof tokenizer === \"string\") {\n    return <div>Error: {tokenizer.toString()}</div>;\n  }\n\n  return (\n    <div style={{ marginTop: 32 }}>\n      <Editor tokenizer={tokenizer} />\n    </div>\n  );\n};",
+          "template": [
+            "const WithKuromojin = () => {\n  const [tokenizer, setTokenizer] = useState<Tokenizer | string | null>(null);\n\n  useEffect(() => {\n    (async () => {\n      const tokenizer = await getTokenizer();\n      setTokenizer(tokenizer);\n    })().catch((e) => {\n      setTokenizer(e.toString());\n    });\n  }, []);\n\n  if (!tokenizer) {\n    return <div>{\"Loading dictionaries\"}</div>;\n  }\n  if (typeof tokenizer === \"string\") {\n    return <div>Error: {tokenizer.toString()}</div>;\n  }\n\n  return (\n    <div style={{ marginTop: 32 }}>\n      <Editor tokenizer={tokenizer} />\n    </div>\n  );\n};"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

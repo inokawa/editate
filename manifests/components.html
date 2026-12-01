@@ -1,0 +1,5815 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><span class="filter-pill ok" aria-disabled="true">17 components ok</span><span class="filter-pill ok" aria-disabled="true">33 stories ok</span></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note ok" style="margin-bottom: 16px;">
+              Using <code>react-component-meta</code>. Generation took <strong>0.0s</strong>.
+            </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="basics-structured"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createEditor</h2>
+      <div class="badges">
+        <label for="c-0-basics-structured-props" class="badge ok as-toggle">6 prop types</label>
+        
+        <label for="c-0-basics-structured-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/basics/structured.stories.tsx">basics-structured · ./stories/basics/structured.stories.tsx</div>
+    
+    <div class="hint">A function to initialize {@link Editor}.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-0-basics-structured-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-0-basics-structured-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">6 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Initial document.
+ */
+doc: DocNode
+
+/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean = (node: Element): boolean =&gt; {
+  return SINGLE_LINE_CONTAINER_NAMES.has(node.tagName);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = (message: string): never =&gt; {
+  throw new Error(message);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean = false
+
+/**
+ * Optional [Standard Schema](https://github.com/standard-schema/standard-schema) to validate unsafe edits.
+ */
+schema?: S</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Empty = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  type Doc = v.InferOutput&lt;typeof basicSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [{ children: [{ text: &quot;&quot; }] }],
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: basicSchema,
+    })
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin)
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        backgroundColor: &quot;white&quot;,
+        border: &quot;solid 1px darkgray&quot;,
+        padding: 8,
+      }}
+    &gt;
+      {doc.children.map((b) =&gt; (
+        &lt;div key={NodeId(editor, b)}&gt;
+          {b.children.map((n) =&gt; (
+            &lt;span key={NodeId(editor, n)}&gt;{n.text || &lt;br /&gt;}&lt;/span&gt;
+          ))}
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Rich Text</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const RichText = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  const [doc, setDoc] = useState&lt;RichDoc&gt;({
+    children: [
+      {
+        children: [
+          { text: &quot;Hello&quot;, bold: true },
+          { text: &quot; &quot; },
+          { text: &quot;World&quot;, italic: true },
+          { text: &quot;.&quot; },
+        ],
+      },
+      { children: [{ text: &quot;こんにちは。&quot; }] },
+      { children: [{ text: &quot;👍❤️🧑‍🧑‍🧒&quot; }] },
+    ],
+  });
+
+  const [menuRect, setMenuRect] = useState&lt;{
+    top: number;
+    left: number;
+  } | null&gt;(null);
+  const [currentFontSize, setCurrentFontSize] = useState&lt;
+    number | undefined
+  &gt;();
+  const [currentBold, setCurrentBold] = useState(false);
+  const [currentItalic, setCurrentItalic] = useState(false);
+  const [currentUnderline, setCurrentUnderline] = useState(false);
+  const [currentStrike, setCurrentStrike] = useState(false);
+
+  const setFontSize = (value: number) =&gt; {
+    editor.exec(Format, &quot;fontSize&quot;, value);
+  };
+  const toggleBold = () =&gt; {
+    editor.exec(ToggleFormat, &quot;bold&quot;);
+  };
+  const toggleItalic = () =&gt; {
+    editor.exec(ToggleFormat, &quot;italic&quot;);
+  };
+  const toggleUnderline = () =&gt; {
+    editor.exec(ToggleFormat, &quot;underline&quot;);
+  };
+  const toggleStrike = () =&gt; {
+    editor.exec(ToggleFormat, &quot;strike&quot;);
+  };
+
+  const editor = useMemo(() =&gt; {
+    const updateMenu = () =&gt; {
+      let fontSizes = new Set&lt;number&gt;();
+      let hasBold = false;
+      let hasItalic = false;
+      let hasUnderline = false;
+      let hasStrike = false;
+      for (const leaf of editor.exec(LeavesInRange)) {
+        if (leaf.fontSize) {
+          fontSizes.add(leaf.fontSize);
+        } else {
+          fontSizes.add(defaultFontSize);
+        }
+        if (leaf.bold) {
+          hasBold = true;
+        }
+        if (leaf.italic) {
+          hasItalic = true;
+        }
+        if (leaf.underline) {
+          hasUnderline = true;
+        }
+        if (leaf.strike) {
+          hasStrike = true;
+        }
+      }
+      setCurrentFontSize(
+        fontSizes.size === 1 ? fontSizes.values().next().value : undefined,
+      );
+      setCurrentBold(hasBold);
+      setCurrentItalic(hasItalic);
+      setCurrentUnderline(hasUnderline);
+      setCurrentStrike(hasStrike);
+    };
+    const e = createEditor({
+      doc: doc,
+      schema: richSchema,
+    })
+      .exec(keymapPlugin, {
+        &quot;Mod+B&quot;: toggleBold,
+        &quot;Mod+I&quot;: toggleItalic,
+        &quot;Mod+U&quot;: toggleUnderline,
+        &quot;Mod+S&quot;: toggleStrike,
+      })
+      .exec(selectionRectPlugin, (getRect) =&gt; {
+        if (editor.selection[0] !== editor.selection[1]) {
+          setMenuRect((prev) =&gt; {
+            const rect = getRect();
+            if (prev &amp;&amp; prev.top === rect.top &amp;&amp; prev.left === rect.left) {
+              return prev;
+            } else {
+              return { top: rect.top, left: rect.left };
+            }
+          });
+        } else {
+          setMenuRect(null);
+        }
+      })
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin)
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+      updateMenu();
+    });
+    e.on(&quot;selectionchange&quot;, () =&gt; {
+      updateMenu();
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        style={{
+          display: &quot;flex&quot;,
+          alignItems: &quot;center&quot;,
+          gap: 4,
+          padding: 4,
+          paddingBottom: 8,
+        }}
+      &gt;
+        &lt;div&gt;
+          &lt;select
+            value={currentFontSize ?? &quot;--&quot;}
+            onChange={(e) =&gt; {
+              e.preventDefault();
+              const value = Number(e.target.value);
+              if (Number.isNaN(value)) return;
+              setFontSize(value);
+            }}
+          &gt;
+            &lt;option value=&quot;--&quot;&gt;--&lt;/option&gt;
+            &lt;option value=&quot;8&quot;&gt;8&lt;/option&gt;
+            &lt;option value=&quot;10&quot;&gt;10&lt;/option&gt;
+            &lt;option value=&quot;12&quot;&gt;12&lt;/option&gt;
+            &lt;option value=&quot;14&quot;&gt;14&lt;/option&gt;
+            &lt;option value=&quot;16&quot;&gt;16&lt;/option&gt;
+            &lt;option value=&quot;18&quot;&gt;18&lt;/option&gt;
+            &lt;option value=&quot;20&quot;&gt;20&lt;/option&gt;
+          &lt;/select&gt;
+          &lt;button
+            style={{ fontWeight: currentBold ? &quot;bold&quot; : undefined }}
+            onClick={toggleBold}
+          &gt;
+            bold
+          &lt;/button&gt;
+          &lt;button
+            style={{ fontWeight: currentItalic ? &quot;bold&quot; : undefined }}
+            onClick={toggleItalic}
+          &gt;
+            italic
+          &lt;/button&gt;
+          &lt;button
+            style={{ fontWeight: currentUnderline ? &quot;bold&quot; : undefined }}
+            onClick={toggleUnderline}
+          &gt;
+            underline
+          &lt;/button&gt;
+          &lt;button
+            style={{ fontWeight: currentStrike ? &quot;bold&quot; : undefined }}
+            onClick={toggleStrike}
+          &gt;
+            strike
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;button
+            onClick={() =&gt; {
+              editor.exec(ToggleBlockAttr, &quot;align&quot;, &quot;right&quot;, undefined);
+            }}
+          &gt;
+            align
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; {
+              editor.exec(Indent);
+            }}
+          &gt;
+            indent
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; {
+              editor.exec(Outdent);
+            }}
+          &gt;
+            outdent
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {doc.children.map((b) =&gt; (
+          &lt;div
+            key={NodeId(editor, b)}
+            style={{
+              textAlign: b.align,
+              textIndent: b.indent ? `${b.indent}em` : undefined,
+            }}
+          &gt;
+            {b.children.map((n) =&gt; (
+              &lt;Text key={NodeId(editor, n)} node={n} /&gt;
+            ))}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+      {menuRect ? (
+        &lt;div
+          style={{
+            position: &quot;fixed&quot;,
+            top: menuRect.top - 30,
+            left: menuRect.left,
+            whiteSpace: &quot;nowrap&quot;,
+          }}
+        &gt;
+          &lt;button
+            style={{ fontWeight: currentBold ? &quot;bold&quot; : undefined }}
+            onClick={toggleBold}
+          &gt;
+            bold
+          &lt;/button&gt;
+          &lt;button
+            style={{ fontWeight: currentItalic ? &quot;bold&quot; : undefined }}
+            onClick={toggleItalic}
+          &gt;
+            italic
+          &lt;/button&gt;
+          &lt;button
+            style={{ fontWeight: currentUnderline ? &quot;bold&quot; : undefined }}
+            onClick={toggleUnderline}
+          &gt;
+            underline
+          &lt;/button&gt;
+          &lt;button
+            style={{ fontWeight: currentStrike ? &quot;bold&quot; : undefined }}
+            onClick={toggleStrike}
+          &gt;
+            strike
+          &lt;/button&gt;
+        &lt;/div&gt;
+      ) : null}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tag</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tag = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  type Doc = v.InferOutput&lt;typeof tagSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      { text: &quot;Hello &quot; },
+      { type: &quot;tag&quot;, label: &quot;Apple&quot;, value: &quot;1&quot; },
+      { text: &quot; world &quot; },
+      { type: &quot;tag&quot;, label: &quot;Orange&quot;, value: &quot;2&quot; },
+    ],
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: tagSchema,
+    })
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin, {
+        voidToString: (node) =&gt; node.label,
+      })
+      .exec(singlelinePlugin)
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(editor.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const labelRef = useRef&lt;HTMLInputElement&gt;(null);
+  const valueRef = useRef&lt;HTMLInputElement&gt;(null);
+
+  return (
+    &lt;div&gt;
+      &lt;div&gt;
+        &lt;label&gt;
+          label:
+          &lt;input ref={labelRef} defaultValue=&quot;Grape&quot; /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          value:
+          &lt;input ref={valueRef} defaultValue=&quot;123&quot; /&gt;
+        &lt;/label&gt;
+        &lt;button
+          onClick={() =&gt; {
+            const label = labelRef.current?.value;
+            const value = valueRef.current?.value;
+            if (!label || !value) return;
+            editor.exec(InsertNode, { type: &quot;tag&quot;, value, label });
+          }}
+        &gt;
+          insert
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {doc.children.map((t) =&gt;
+          &quot;text&quot; in t ? (
+            t.text || &lt;br /&gt;
+          ) : (
+            &lt;TagChip
+              key={NodeId(editor, t)}
+              label={t.label}
+              onLabelClick={(e) =&gt; {
+                e.preventDefault();
+                const start = getNodeOffset(doc, t);
+                if (start == null) return;
+                const value = window.prompt(&quot;label:&quot;, t.label);
+                if (!value) return;
+                editor.exec(
+                  SetVoidAttr,
+                  &quot;label&quot;,
+                  value,
+                  start + getNodeSize(t),
+                );
+              }}
+              onRemove={(e) =&gt; {
+                e.preventDefault();
+                const start = getNodeOffset(doc, t);
+                if (start == null) return;
+                editor.exec(Delete, [start, start + getNodeSize(t)]);
+              }}
+            /&gt;
+          ),
+        )}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Combobox</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Combobox = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  type Doc = v.InferOutput&lt;typeof tagSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      { type: &quot;tag&quot;, label: &quot;Luke Skywalker&quot;, value: &quot;Luke Skywalker&quot; },
+    ],
+  });
+  const [caret, setCaret] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(-1);
+
+  const selected = useMemo(
+    (): ReadonlySet&lt;string&gt; =&gt;
+      new Set(doc.children.flatMap((n) =&gt; (&quot;text&quot; in n ? [] : [n.value]))),
+    [doc],
+  );
+  const query = useMemo(() =&gt; getQuery(doc, caret), [doc, caret]);
+  const filtered = useMemo(() =&gt; {
+    const q = query.trim().toLowerCase();
+    return q
+      ? CHARACTERS.filter((c) =&gt; c.toLowerCase().includes(q))
+      : CHARACTERS;
+  }, [query]);
+
+  if (index &gt; filtered.length - 1) {
+    setIndex(-1);
+  }
+
+  const toggle = (item: string) =&gt; {
+    const tag = doc.children.find((n) =&gt; !(&quot;text&quot; in n) &amp;&amp; n.value === item);
+    const start = tag &amp;&amp; getNodeOffset(doc, tag);
+    if (tag &amp;&amp; start != null) {
+      // remove the tag if it&#39;s already inserted
+      editor.exec(Delete, [start, start + getNodeSize(tag)]);
+    } else {
+      // replace the query with the tag
+      const start = caret - query.length;
+      if (query) {
+        editor.exec(Delete, [start, caret]);
+      }
+      editor.exec(
+        InsertNode,
+        { type: &quot;tag&quot;, label: item, value: item },
+        start,
+      );
+    }
+    setOpen(false);
+    setIndex(-1);
+  };
+
+  const onPrev = useEffectEvent(() =&gt; {
+    if (!open || !filtered.length) return false;
+    setIndex((prev) =&gt; (prev &lt;= 0 ? filtered.length - 1 : prev - 1));
+  });
+  const onNext = useEffectEvent(() =&gt; {
+    if (!open || !filtered.length) return false;
+    setIndex((prev) =&gt; (prev &gt;= filtered.length - 1 ? 0 : prev + 1));
+  });
+  const onComplete = useEffectEvent(() =&gt; {
+    if (!open || index === -1) return false;
+    toggle(filtered[index]!);
+  });
+  const onClose = useEffectEvent(() =&gt; {
+    if (!open) return false;
+    setOpen(false);
+    setIndex(-1);
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: tagSchema,
+    })
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin, {
+        voidToString: (node) =&gt; node.label,
+      })
+      .exec(singlelinePlugin)
+      .exec(keymapPlugin, {
+        ArrowUp: onPrev,
+        ArrowDown: onNext,
+        Enter: onComplete,
+        Escape: onClose,
+      })
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      const at = Math.min(...e.selection);
+      setDoc(e.doc);
+      setCaret(at);
+      setOpen(!!getQuery(e.doc, at).trim());
+      setIndex(-1);
+    });
+    e.on(&quot;selectionchange&quot;, () =&gt; {
+      setCaret(Math.min(...e.selection));
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div
+      style={{ position: &quot;relative&quot;, width: 320, fontSize: 13 }}
+      onBlur={() =&gt; {
+        setOpen(false);
+        setIndex(-1);
+      }}
+    &gt;
+      &lt;div
+        style={{
+          display: &quot;flex&quot;,
+          alignItems: &quot;flex-start&quot;,
+          background: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          borderRadius: 4,
+        }}
+      &gt;
+        &lt;div
+          ref={ref}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: 6,
+            lineHeight: 2,
+          }}
+        &gt;
+          {doc.children.map((t) =&gt;
+            &quot;text&quot; in t ? (
+              t.text || &lt;br /&gt;
+            ) : (
+              &lt;TagChip
+                key={NodeId(editor, t)}
+                label={t.label}
+                onRemove={(e) =&gt; {
+                  e.preventDefault();
+                  toggle(t.value);
+                }}
+              /&gt;
+            ),
+          )}
+        &lt;/div&gt;
+        &lt;button
+          style={{
+            alignSelf: &quot;stretch&quot;,
+            padding: &quot;0 6px&quot;,
+            border: &quot;none&quot;,
+            borderLeft: &quot;solid 1px #ddd&quot;,
+            background: &quot;transparent&quot;,
+            cursor: &quot;pointer&quot;,
+          }}
+          onMouseDown={(e) =&gt; {
+            // keep focus in the editor not to close the menu
+            e.preventDefault();
+          }}
+          onClick={() =&gt; {
+            ref.current?.focus();
+            setOpen((prev) =&gt; !prev);
+            setIndex(-1);
+          }}
+        &gt;
+          ▾
+        &lt;/button&gt;
+      &lt;/div&gt;
+      {open &amp;&amp; (
+        &lt;ComboboxMenu
+          items={filtered}
+          index={index}
+          selected={selected}
+          onSelect={toggle}
+        /&gt;
+      )}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Mention</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Mention = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  type Doc = v.InferOutput&lt;typeof mentionSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      {
+        children: [
+          { text: &quot;Hi &quot; },
+          { type: &quot;mention&quot;, name: &quot;Luke Skywalker&quot; },
+          { text: &quot; and &quot; },
+          { type: &quot;mention&quot;, name: &quot;Leia Organa&quot; },
+          { text: &quot;, could you check this out? Type @ to mention someone.&quot; },
+        ],
+      },
+      { children: [{ text: &quot;&quot; }] },
+    ],
+  });
+  const [pos, setPos] = useState&lt;{
+    top: number;
+    left: number;
+    caret: number;
+  } | null&gt;(null);
+  const [index, setIndex] = useState&lt;number&gt;(0);
+
+  const match = pos &amp;&amp; sliceText(doc, 0, pos.caret).match(MENTION_REG);
+  const name = match?.[1] ?? &quot;&quot;;
+  const filtered = useMemo(
+    () =&gt;
+      CHARACTERS.filter((c) =&gt;
+        c.toLowerCase().startsWith(name.toLowerCase()),
+      ).slice(0, MAX_LIST_LENGTH),
+    [name],
+  );
+  const complete = (i: number) =&gt; {
+    if (!ref.current || !pos) return;
+    const selected = filtered[i];
+    const start = pos.caret - name.length - 1;
+    const end = pos.caret;
+    editor
+      .exec(Delete, [start, end])
+      .exec(InsertNode, { type: &quot;mention&quot;, name: selected }, start)
+      .exec(InsertText, &quot; &quot;);
+    setPos(null);
+    setIndex(0);
+  };
+
+  const onUp = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setIndex((prev) =&gt; (prev &lt;= 0 ? filtered.length - 1 : prev - 1));
+  });
+  const onDown = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setIndex((prev) =&gt; (prev &gt;= filtered.length - 1 ? 0 : prev + 1));
+  });
+  const onComplete = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    complete(index);
+  });
+  const onClose = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setPos(null);
+    setIndex(0);
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc,
+      schema: mentionSchema,
+    })
+      .exec(plainTransferPlugin, { voidToString: (n) =&gt; `@${n.name}` })
+      .exec(keymapPlugin, {
+        ArrowUp: onUp,
+        ArrowDown: onDown,
+        Enter: onComplete,
+        Escape: onClose,
+      })
+      .exec(selectionRectPlugin, (getRect) =&gt; {
+        const selectionStart = Math.min(...editor.selection);
+        if (MENTION_REG.test(sliceText(editor.doc, 0, selectionStart))) {
+          const r = getRect();
+          setPos({
+            top: r.top + r.height,
+            left: r.left,
+            caret: selectionStart,
+          });
+        } else {
+          setPos(null);
+        }
+        setIndex(0);
+      })
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {doc.children.map((r) =&gt; (
+          &lt;div key={NodeId(editor, r)}&gt;
+            {r.children.map((n) =&gt;
+              &quot;text&quot; in n ? (
+                n.text || &lt;br /&gt;
+              ) : (
+                &lt;span
+                  key={NodeId(editor, n)}
+                  contentEditable={false}
+                  style={{
+                    background: &quot;#EAF5F9&quot;,
+                    color: &quot;#4276AA&quot;,
+                    borderRadius: &quot;3px&quot;,
+                  }}
+                &gt;
+                  @{n.name}
+                &lt;/span&gt;
+              ),
+            )}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+      {pos &amp;&amp;
+        createPortal(
+          &lt;Menu
+            top={pos.top}
+            left={pos.left}
+            chars={filtered}
+            index={index}
+            complete={complete}
+          /&gt;,
+          document.body,
+        )}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Comment</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Comment = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  const commentIdRef = useRef(0);
+  const [comments, setComments] = useState([
+    { id: &quot;0&quot;, text: &quot;Can we start at 11?&quot; },
+  ]);
+  const [activeId, setActiveId] = useState&lt;string | null&gt;(null);
+  const [hasSelection, setHasSelection] = useState(false);
+  type Doc = v.InferOutput&lt;typeof commentSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      {
+        children: [
+          { text: &quot;The team meeting is on Tuesday at &quot; },
+          { text: &quot;10 am&quot;, comment: &quot;0&quot; },
+          { text: &quot;.&quot; },
+        ],
+      },
+      {
+        children: [
+          {
+            text: &quot;Please read the agenda and add your topics before joining.&quot;,
+          },
+        ],
+      },
+    ],
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: commentSchema,
+    })
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin)
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+      const ids = new Set&lt;string&gt;();
+      for (const [leaf] of iterLeaves(e.doc, [0, getNodeSize(e.doc)])) {
+        if (leaf.comment) {
+          ids.add(leaf.comment);
+        }
+      }
+      setComments((prev) =&gt; prev.filter((c) =&gt; ids.has(c.id)));
+    });
+    e.on(&quot;selectionchange&quot;, () =&gt; {
+      setHasSelection(e.selection[0] !== e.selection[1]);
+      let active: string | null = null;
+      for (const leaf of e.exec(LeavesInRange)) {
+        if (leaf.comment) {
+          active = leaf.comment;
+          break;
+        }
+      }
+      setActiveId(active);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  // the comment being written, or null while not writing
+  const [draft, setDraft] = useState&lt;string | null&gt;(null);
+
+  const cardStyle: CSSProperties = {
+    padding: 8,
+    background: &quot;white&quot;,
+    border: &quot;solid 1px #e0e0e0&quot;,
+    borderRadius: 6,
+    fontSize: 13,
+  };
+
+  return (
+    &lt;div style={{ display: &quot;flex&quot;, gap: 8, alignItems: &quot;flex-start&quot; }}&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+          flex: 1,
+          minHeight: 120,
+        }}
+      &gt;
+        {doc.children.map((b) =&gt; (
+          &lt;div key={NodeId(editor, b)}&gt;
+            {b.children.map((t) =&gt; (
+              &lt;span
+                key={NodeId(editor, t)}
+                style={{
+                  backgroundColor: t.comment
+                    ? t.comment === activeId
+                      ? &quot;gold&quot;
+                      : &quot;khaki&quot;
+                    : undefined,
+                }}
+              &gt;
+                {t.text || &lt;br /&gt;}
+              &lt;/span&gt;
+            ))}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div
+        style={{
+          width: 220,
+          display: &quot;flex&quot;,
+          flexDirection: &quot;column&quot;,
+          gap: 8,
+        }}
+      &gt;
+        {comments.map((c) =&gt; (
+          &lt;div
+            key={c.id}
+            style={{
+              ...cardStyle,
+              borderColor: c.id === activeId ? &quot;orange&quot; : &quot;#e0e0e0&quot;,
+              cursor: &quot;pointer&quot;,
+            }}
+            onClick={() =&gt; {
+              setActiveId(c.id);
+            }}
+          &gt;
+            &lt;div&gt;{c.text}&lt;/div&gt;
+            &lt;button
+              style={{ marginTop: 6 }}
+              onClick={(e) =&gt; {
+                e.stopPropagation();
+                const ranges: [number, number][] = [];
+                for (const [leaf, offset] of iterLeaves(editor.doc, [
+                  0,
+                  getNodeSize(editor.doc),
+                ])) {
+                  if (leaf.comment === c.id) {
+                    ranges.push([offset, offset + getNodeSize(leaf)]);
+                  }
+                }
+                for (const range of ranges) {
+                  editor.exec(Format, &quot;comment&quot;, undefined, range);
+                }
+              }}
+            &gt;
+              delete
+            &lt;/button&gt;
+          &lt;/div&gt;
+        ))}
+        {draft == null ? (
+          &lt;button
+            style={{ alignSelf: &quot;flex-start&quot; }}
+            disabled={!hasSelection}
+            onClick={() =&gt; {
+              setDraft(&quot;&quot;);
+            }}
+          &gt;
+            add comment
+          &lt;/button&gt;
+        ) : (
+          &lt;div style={cardStyle}&gt;
+            &lt;textarea
+              autoFocus
+              placeholder=&quot;Write a comment&quot;
+              rows={2}
+              style={{
+                display: &quot;block&quot;,
+                width: &quot;100%&quot;,
+                boxSizing: &quot;border-box&quot;,
+                resize: &quot;vertical&quot;,
+              }}
+              value={draft}
+              onChange={(e) =&gt; {
+                setDraft(e.target.value);
+              }}
+            /&gt;
+            &lt;div style={{ display: &quot;flex&quot;, gap: 8, marginTop: 6 }}&gt;
+              &lt;button
+                disabled={!hasSelection || !draft}
+                onClick={() =&gt; {
+                  const id = String(++commentIdRef.current);
+                  editor.exec(Format, &quot;comment&quot;, id);
+                  setComments((prev) =&gt; [...prev, { id, text: draft }]);
+                  setActiveId(id);
+                  setDraft(null);
+                }}
+              &gt;
+                comment
+              &lt;/button&gt;
+              &lt;button
+                onClick={() =&gt; {
+                  setDraft(null);
+                }}
+              &gt;
+                cancel
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Media</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Media = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  type Doc = v.InferOutput&lt;typeof mediaSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      {
+        children: [
+          {
+            text: &quot;Hello &quot;,
+          },
+          {
+            type: &quot;image&quot;,
+            src: &quot;https://picsum.photos/seed/1/320/240&quot;,
+          },
+          {
+            text: &quot; world &quot;,
+          },
+          {
+            type: &quot;image&quot;,
+            src: &quot;https://picsum.photos/seed/2/320/240&quot;,
+          },
+        ],
+      },
+      {
+        children: [
+          {
+            text: &quot;Hello &quot;,
+          },
+          {
+            type: &quot;video&quot;,
+            src: &quot;https://mdn.github.io/shared-assets/videos/flower.mp4&quot;,
+          },
+          {
+            text: &quot; world &quot;,
+          },
+        ],
+      },
+    ],
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: mediaSchema,
+    })
+      .exec(internalTransferPlugin)
+      .exec(fileTransferPlugin, {
+        &quot;image/png&quot;: (file) =&gt; ({
+          type: &quot;image&quot;,
+          src: URL.createObjectURL(file),
+        }),
+      })
+      .exec(htmlTransferPlugin, {
+        serializers: {
+          text: (text) =&gt; ({ text }),
+          img: (e) =&gt; {
+            return {
+              type: &quot;image&quot;,
+              src: e.src,
+            };
+          },
+          video: (e) =&gt; {
+            return {
+              type: &quot;video&quot;,
+              src: (e.childNodes[0] as HTMLSourceElement).src,
+            };
+          },
+        },
+      })
+      .exec(plainTransferPlugin)
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;div style={{ display: &quot;flex&quot;, padding: 4, gap: 4 }}&gt;
+        &lt;button
+          onClick={() =&gt; {
+            const value = window.prompt(&quot;url:&quot;);
+            if (!value) return;
+            editor.exec(InsertNode, { type: &quot;image&quot;, src: value });
+          }}
+        &gt;
+          insert image
+        &lt;/button&gt;
+        &lt;button
+          onClick={() =&gt; {
+            const value = window.prompt(&quot;url:&quot;);
+            if (!value) return;
+            editor.exec(InsertNode, { type: &quot;video&quot;, src: value });
+          }}
+        &gt;
+          insert video
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          padding: 16,
+        }}
+      &gt;
+        {doc.children.map((b) =&gt; (
+          &lt;div key={NodeId(editor, b)}&gt;
+            {b.children.map((t) =&gt;
+              &quot;text&quot; in t ? (
+                t.text || &lt;br /&gt;
+              ) : t.type === &quot;image&quot; ? (
+                &lt;img
+                  key={NodeId(editor, t)}
+                  src={t.src}
+                  style={{
+                    maxWidth: 240,
+                    borderRadius: 4,
+                    verticalAlign: &quot;middle&quot;,
+                  }}
+                /&gt;
+              ) : t.type === &quot;video&quot; ? (
+                // safari needs contentEditable=&quot;false&quot;
+                &lt;video
+                  key={NodeId(editor, t)}
+                  width={320}
+                  controls
+                  contentEditable=&quot;false&quot;
+                  suppressContentEditableWarning
+                  style={{
+                    borderRadius: 4,
+                    verticalAlign: &quot;middle&quot;,
+                  }}
+                &gt;
+                  &lt;source src={t.src} /&gt;
+                &lt;/video&gt;
+              ) : null,
+            )}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Block Lock</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BlockLock = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  type Doc = v.InferOutput&lt;typeof lockSchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      { children: [{ text: &quot;You can edit this paragraph.&quot; }] },
+      {
+        locked: true,
+        children: [
+          {
+            text: &quot;This paragraph is locked. You can select and copy it, but can&#39;t edit it.&quot;,
+          },
+        ],
+      },
+      { children: [{ text: &quot;You can edit this paragraph too.&quot; }] },
+    ],
+  });
+  const [blockIndex, setBlockIndex] = useState&lt;number | null&gt;(null);
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: lockSchema,
+    })
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin)
+      .exec(blockLockPlugin, { isLocked: (b) =&gt; !!b.locked })
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    e.on(&quot;selectionchange&quot;, () =&gt; {
+      setBlockIndex(getLeafBlockAt(e.doc, e.selection[0])[2][0] ?? null);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const locked = blockIndex != null &amp;&amp; !!doc.children[blockIndex]?.locked;
+
+  return (
+    &lt;div
+      style={{
+        display: &quot;grid&quot;,
+        gridTemplateColumns: &quot;26px 1fr&quot;,
+        columnGap: 6,
+        rowGap: 8,
+        maxWidth: 640,
+        fontFamily:
+          &#39;-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif&#39;,
+        fontSize: 14,
+        color: &quot;#1e1e1e&quot;,
+        background: &quot;#fff&quot;,
+        border: &quot;1px solid #ddd&quot;,
+        borderRadius: 4,
+        padding: 16,
+        boxShadow: &quot;0 1px 2px rgba(0, 0, 0, 0.05)&quot;,
+      }}
+    &gt;
+      &lt;style&gt;{`
+          .lock-toggle:not([aria-pressed=&quot;true&quot;]):hover { border-color: #757575; }
+        `}&lt;/style&gt;
+      {blockIndex != null &amp;&amp; (
+        &lt;button
+          className=&quot;lock-toggle&quot;
+          style={{
+            gridColumn: 1,
+            gridRow: blockIndex + 1,
+            display: &quot;flex&quot;,
+            alignItems: &quot;center&quot;,
+            justifyContent: &quot;center&quot;,
+            width: 26,
+            height: 26,
+            marginTop: 2,
+            padding: 0,
+            fontSize: 13,
+            background: locked ? &quot;#757575&quot; : &quot;#fff&quot;,
+            border: `1px solid ${locked ? &quot;#757575&quot; : &quot;#ccc&quot;}`,
+            borderRadius: 2,
+            cursor: &quot;pointer&quot;,
+          }}
+          title={locked ? &quot;Unlock this block&quot; : &quot;Lock this block&quot;}
+          aria-pressed={locked}
+          onMouseDown={(e) =&gt; {
+            e.preventDefault();
+          }}
+          onClick={() =&gt; {
+            editor.exec(ToggleBlockAttr, &quot;locked&quot;, true, undefined);
+          }}
+        &gt;
+          🔒
+        &lt;/button&gt;
+      )}
+      &lt;div
+        ref={ref}
+        style={{
+          gridColumn: 2,
+          gridRow: `1 / span ${doc.children.length}`,
+          display: &quot;grid&quot;,
+          gridTemplateRows: &quot;subgrid&quot;,
+          outline: &quot;none&quot;,
+        }}
+      &gt;
+        {doc.children.map((b, i) =&gt; (
+          &lt;div
+            key={NodeId(editor, b)}
+            style={{
+              padding: &quot;4px 8px&quot;,
+              borderRadius: 2,
+              lineHeight: 1.6,
+              ...(b.locked &amp;&amp; {
+                background: &quot;#f6f7f7&quot;,
+                boxShadow: &quot;inset 0 0 0 1px #ddd&quot;,
+              }),
+              ...(i === blockIndex &amp;&amp; {
+                outline: &quot;1.5px solid #007cba&quot;,
+                outlineOffset: 1,
+              }),
+            }}
+          &gt;
+            {b.children.map((n) =&gt; (
+              &lt;span key={NodeId(editor, n)}&gt;{n.text || &lt;br /&gt;}&lt;/span&gt;
+            ))}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ruby</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Ruby = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  type Doc = v.InferOutput&lt;typeof rubySchema&gt;;
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    children: [
+      {
+        children: [
+          {
+            text: &quot;また&quot;,
+          },
+          {
+            type: &quot;ruby&quot;,
+            ruby: &quot;あした&quot;,
+            value: &quot;明日&quot;,
+          },
+          {
+            text: &quot;お&quot;,
+          },
+          {
+            type: &quot;ruby&quot;,
+            ruby: &quot;あ&quot;,
+            value: &quot;会&quot;,
+          },
+          {
+            text: &quot;いしましょう。&quot;,
+          },
+        ],
+      },
+    ],
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: rubySchema,
+    })
+      .exec(plainTransferPlugin, {
+        voidToString: (n) =&gt; n.value,
+      })
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {doc.children.map((b) =&gt; (
+          &lt;div key={NodeId(editor, b)}&gt;
+            {b.children.map((t) =&gt;
+              &quot;text&quot; in t ? (
+                t.text || &lt;br /&gt;
+              ) : (
+                &lt;ruby key={NodeId(editor, t)} contentEditable={false}&gt;
+                  {t.value}
+                  &lt;rp&gt;(&lt;/rp&gt;
+                  &lt;rt&gt;{t.ruby}&lt;/rt&gt;
+                  &lt;rp&gt;)&lt;/rp&gt;
+                &lt;/ruby&gt;
+              ),
+            )}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-promptbox"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createEditor</h2>
+      <div class="badges">
+        <label for="c-1-advanced-promptbox-props" class="badge ok as-toggle">6 prop types</label>
+        
+        <label for="c-1-advanced-promptbox-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/PromptBox.stories.tsx">advanced-promptbox · ./stories/advanced/PromptBox.stories.tsx</div>
+    
+    <div class="hint">A function to initialize {@link Editor}.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-1-advanced-promptbox-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-1-advanced-promptbox-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">6 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Initial document.
+ */
+doc: DocNode
+
+/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean = (node: Element): boolean =&gt; {
+  return SINGLE_LINE_CONTAINER_NAMES.has(node.tagName);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = (message: string): never =&gt; {
+  throw new Error(message);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean = false
+
+/**
+ * Optional [Standard Schema](https://github.com/standard-schema/standard-schema) to validate unsafe edits.
+ */
+schema?: S</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Prompt Box</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PromptBox = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [doc, setDoc] = useState&lt;PromptDoc&gt;({
+    children: [
+      {
+        children: [
+          { text: &quot;Ask about &quot; },
+          { type: &quot;mention&quot;, name: &quot;src/editor.ts&quot; },
+          { text: &quot; — type @ or / to see suggestions.&quot; },
+        ],
+      },
+      {
+        children: [
+          {
+            text: &quot;Drop or paste files anywhere on the box. Enter to send, Shift+Enter for a new line.&quot;,
+          },
+        ],
+      },
+    ],
+  });
+  const [focused, setFocused] = useState(false);
+  const [files, setFiles] = useState&lt;File[]&gt;([new File([], &quot;dummy.txt&quot;)]);
+  const [messages, setMessages] = useState&lt;
+    { doc: PromptDoc; files: File[] }[]
+  &gt;([]);
+  const [pos, setPos] = useState&lt;{
+    top: number;
+    left: number;
+    caret: number;
+  } | null&gt;(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const match = pos &amp;&amp; sliceText(doc, 0, pos.caret).match(TRIGGER_REG);
+  const trigger = match ? TRIGGERS[match[1]!] : null;
+  const query = match?.[2] ?? &quot;&quot;;
+  const filtered = (trigger?.items ?? [])
+    .filter((c) =&gt; c.toLowerCase().startsWith(query.toLowerCase()))
+    .slice(0, MAX_LIST_LENGTH);
+
+  const complete = (i: number) =&gt; {
+    const selected = filtered[i];
+    if (!pos || !trigger || !selected) return;
+    const start = pos.caret - query.length - 1;
+    editor
+      .exec(Delete, [start, pos.caret])
+      .exec(InsertNode, { type: trigger.type, name: selected }, start)
+      .exec(InsertText, &quot; &quot;);
+    setPos(null);
+    setSelectedIndex(0);
+  };
+
+  const addFiles = (list: FileList | null): boolean =&gt; {
+    const added = [...(list ?? [])];
+    if (added.length) {
+      setFiles((prev) =&gt; [...prev, ...added]);
+    }
+    return added.length &gt; 0;
+  };
+
+  const sendDisabled = !getNodeSize(doc) &amp;&amp; !files.length;
+
+  const submit = () =&gt; {
+    if (sendDisabled) return;
+    // Read the doc before clearing it, because the updater below may run after ReplaceDoc
+    const sent = editor.doc;
+    setMessages((prev) =&gt; [...prev, { doc: sent, files }]);
+    setFiles([]);
+    editor.exec(ReplaceDoc, [{ children: [{ text: &quot;&quot; }] }]);
+    editor.selection = [0, 0];
+    editor.exec(ClearHistory);
+  };
+
+  const onUp = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setSelectedIndex((prev) =&gt; (prev &lt;= 0 ? filtered.length - 1 : prev - 1));
+  });
+  const onDown = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setSelectedIndex((prev) =&gt; (prev &gt;= filtered.length - 1 ? 0 : prev + 1));
+  });
+  const onEnter = useEffectEvent(() =&gt; {
+    if (pos &amp;&amp; filtered.length) {
+      complete(selectedIndex);
+    } else {
+      // Enter submits. Shift+Enter inserts a new line by the browser.
+      submit();
+    }
+  });
+  const onClose = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setPos(null);
+    setSelectedIndex(0);
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc,
+      schema: promptSchema,
+    })
+      .exec((editor) =&gt; {
+        // Consume pasted / dropped files so that they are not inserted into the document. The box handles them instead.
+        editor.hook(&quot;paste&quot;, (dataTransfer) =&gt;
+          dataTransfer.files.length ? true : null,
+        );
+      })
+      .exec(plainTransferPlugin, {
+        voidToString: (n) =&gt; PREFIX[n.type] + n.name,
+      })
+      .exec(keymapPlugin, {
+        ArrowUp: onUp,
+        ArrowDown: onDown,
+        Enter: onEnter,
+        Escape: onClose,
+      })
+      .exec(selectionRectPlugin, (getRect) =&gt; {
+        const selectionStart = Math.min(...e.selection);
+        if (TRIGGER_REG.test(sliceText(e.doc, 0, selectionStart))) {
+          const r = getRect();
+          setPos({
+            top: r.top + r.height,
+            left: r.left,
+            caret: selectionStart,
+          });
+        } else {
+          setPos(null);
+        }
+        setSelectedIndex(0);
+      });
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const chatRef = useRef&lt;HTMLDivElement&gt;(null);
+  useEffect(() =&gt; {
+    chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight });
+  }, [messages]);
+
+  return (
+    &lt;div style={{ maxWidth: 480 }}&gt;
+      &lt;div
+        ref={chatRef}
+        style={{
+          height: 200,
+          overflowY: &quot;auto&quot;,
+          display: &quot;flex&quot;,
+          flexDirection: &quot;column&quot;,
+          gap: 8,
+          backgroundColor: &quot;#F7F7F8&quot;,
+          borderRadius: 8,
+          padding: 8,
+          marginBottom: 8,
+        }}
+      &gt;
+        {/* Stick messages to the bottom */}
+        &lt;div style={{ marginTop: &quot;auto&quot; }} /&gt;
+        {messages.map((m, i) =&gt; (
+          &lt;div
+            key={i}
+            style={{ display: &quot;flex&quot;, justifyContent: &quot;flex-end&quot; }}
+          &gt;
+            &lt;div
+              style={{
+                display: &quot;flex&quot;,
+                flexDirection: &quot;column&quot;,
+                gap: 4,
+                maxWidth: &quot;85%&quot;,
+                backgroundColor: &quot;white&quot;,
+                border: &quot;solid 1px #E3E3E3&quot;,
+                borderRadius: 12,
+                padding: &quot;8px 12px&quot;,
+                boxShadow: &quot;0 1px 2px rgba(0, 0, 0, 0.06)&quot;,
+              }}
+            &gt;
+              {m.files.length &gt; 0 &amp;&amp; &lt;FileChips files={m.files} /&gt;}
+              &lt;div&gt;
+                {m.doc.children.map((r, j) =&gt; (
+                  &lt;div key={j} style={{ minHeight: &quot;1em&quot; }}&gt;
+                    {r.children.map((n, k) =&gt;
+                      &quot;text&quot; in n ? n.text : &lt;Token key={k} {...n} /&gt;,
+                    )}
+                  &lt;/div&gt;
+                ))}
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div
+        onDragOver={(e) =&gt; {
+          // Allow dropping files anywhere on the box, not only on the editor
+          if (e.dataTransfer.types.includes(&quot;Files&quot;)) {
+            e.preventDefault();
+          }
+        }}
+        onDrop={(e) =&gt; {
+          if (addFiles(e.dataTransfer.files)) {
+            e.preventDefault();
+          }
+        }}
+        onPaste={(e) =&gt; {
+          // Files pasted on the editor bubble here, consumed by the paste hook above
+          addFiles(e.clipboardData.files);
+        }}
+        onFocus={() =&gt; {
+          setFocused(true);
+        }}
+        onBlur={() =&gt; {
+          setFocused(false);
+        }}
+        style={{
+          display: &quot;flex&quot;,
+          flexDirection: &quot;column&quot;,
+          gap: 8,
+          backgroundColor: &quot;white&quot;,
+          border: `solid 1px ${focused ? &quot;#2A6AD3&quot; : &quot;darkgray&quot;}`,
+          boxShadow: focused ? &quot;0 0 0 1px #2A6AD3&quot; : undefined,
+          borderRadius: 8,
+          padding: 8,
+        }}
+      &gt;
+        {files.length &gt; 0 &amp;&amp; (
+          &lt;FileChips
+            files={files}
+            onRemove={(i) =&gt; {
+              setFiles((prev) =&gt; prev.filter((_, j) =&gt; j !== i));
+            }}
+          /&gt;
+        )}
+        &lt;div
+          ref={ref}
+          style={{
+            padding: 4,
+            minHeight: 40,
+            maxHeight: 100,
+            overflowY: &quot;auto&quot;,
+            outline: &quot;none&quot;,
+          }}
+        &gt;
+          {doc.children.map((r, i) =&gt; (
+            &lt;div key={i}&gt;
+              {r.children.map((n, j) =&gt;
+                &quot;text&quot; in n ? (
+                  n.text || &lt;br key={j} /&gt;
+                ) : (
+                  &lt;Token key={j} {...n} /&gt;
+                ),
+              )}
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;div
+          style={{
+            display: &quot;flex&quot;,
+            alignItems: &quot;center&quot;,
+            gap: 8,
+            margin: &quot;0 -8px -8px&quot;,
+            padding: &quot;6px 8px&quot;,
+            borderTop: &quot;solid 1px #EDEDED&quot;,
+          }}
+        &gt;
+          &lt;label style={FLAT_BUTTON_STYLE}&gt;
+            +
+            &lt;input
+              type=&quot;file&quot;
+              multiple
+              hidden
+              onChange={(e) =&gt; {
+                addFiles(e.currentTarget.files);
+                e.currentTarget.value = &quot;&quot;;
+              }}
+            /&gt;
+          &lt;/label&gt;
+          &lt;button
+            disabled={sendDisabled}
+            onClick={submit}
+            style={{
+              ...FLAT_BUTTON_STYLE,
+              marginLeft: &quot;auto&quot;,
+              border: &quot;none&quot;,
+              backgroundColor: sendDisabled ? &quot;lightgray&quot; : &quot;#111&quot;,
+              color: &quot;white&quot;,
+            }}
+          &gt;
+            ↑
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      {pos &amp;&amp;
+        filtered.length &gt; 0 &amp;&amp;
+        createPortal(
+          &lt;Menu
+            top={pos.top}
+            left={pos.left}
+            items={filtered}
+            selectedIndex={selectedIndex}
+            complete={complete}
+          /&gt;,
+          document.body,
+        )}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-dndkit"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createEditor</h2>
+      <div class="badges">
+        <label for="c-2-advanced-with-dndkit-props" class="badge ok as-toggle">6 prop types</label>
+        
+        <label for="c-2-advanced-with-dndkit-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With DndKit.stories.tsx">advanced-with-dndkit · ./stories/advanced/With DndKit.stories.tsx</div>
+    
+    <div class="hint">A function to initialize {@link Editor}.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-2-advanced-with-dndkit-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-2-advanced-with-dndkit-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">6 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Initial document.
+ */
+doc: DocNode
+
+/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean = (node: Element): boolean =&gt; {
+  return SINGLE_LINE_CONTAINER_NAMES.has(node.tagName);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = (message: string): never =&gt; {
+  throw new Error(message);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean = false
+
+/**
+ * Optional [Standard Schema](https://github.com/standard-schema/standard-schema) to validate unsafe edits.
+ */
+schema?: S</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createEditor } from 'editate';
+import { DragDropProvider, DragOverlay } from '@dnd-kit/react';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Dnd Kit</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithDndKit = () =&gt; (
+  &lt;DragDropProvider&gt;
+    &lt;BlockEditor /&gt;
+  &lt;/DragDropProvider&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-pretext"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createEditor</h2>
+      <div class="badges">
+        <label for="c-3-advanced-with-pretext-props" class="badge ok as-toggle">6 prop types</label>
+        
+        <label for="c-3-advanced-with-pretext-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Pretext.stories.tsx">advanced-with-pretext · ./stories/advanced/With Pretext.stories.tsx</div>
+    
+    <div class="hint">A function to initialize {@link Editor}.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-3-advanced-with-pretext-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-3-advanced-with-pretext-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">6 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * Initial document.
+ */
+doc: DocNode
+
+/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean = (node: Element): boolean =&gt; {
+  return SINGLE_LINE_CONTAINER_NAMES.has(node.tagName);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = (message: string): never =&gt; {
+  throw new Error(message);
+}
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean = false
+
+/**
+ * Optional [Standard Schema](https://github.com/standard-schema/standard-schema) to validate unsafe edits.
+ */
+schema?: S</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Pretext</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithPretext = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+
+  const [doc, setDoc] = useState&lt;Doc&gt;({
+    pageWidth: PAPER_SIZES.A5[0],
+    pageHeight: PAPER_SIZES.A5[1],
+    // 1 inch, following the default of Word
+    pageMargin: 96,
+    children: [
+      {
+        children: [
+          {
+            text: &quot;This is a tiny paged editor like Google Docs. Paragraphs are laid out into pages, and the page size is stored in the root node of the document.&quot;,
+          },
+        ],
+      },
+      { children: [{ text: &quot;&quot; }] },
+      {
+        children: [
+          {
+            text: &quot;Paragraph heights are measured with pretext, which measures multiline text with the browser&#39;s font engine but without DOM reflows. When the content grows beyond the page, following paragraphs are moved to the next page.&quot;,
+          },
+        ],
+      },
+      { children: [{ text: &quot;&quot; }] },
+      {
+        children: [
+          {
+            text: &quot;Try typing more text, pressing Enter, or changing the page size above.&quot;,
+          },
+        ],
+      },
+      { children: [{ text: &quot;&quot; }] },
+      {
+        children: [
+          {
+            text:
+              &quot;A paragraph can also break in the middle when it does not fit in the rest of the page. &quot; +
+              &quot;The quick brown fox jumps over the lazy dog. &quot;.repeat(24),
+          },
+        ],
+      },
+    ],
+  });
+
+  const editor = useMemo(() =&gt; {
+    const e = createEditor({
+      doc: doc,
+      schema: pagedSchema,
+      isBlock: (n) =&gt; !!n.dataset.block,
+    })
+      .exec(scrollToSelectionPlugin)
+      .exec(restoreSelectionPlugin)
+      .exec(internalTransferPlugin)
+      .exec(plainTransferPlugin)
+      .exec(nodeIdPlugin);
+    e.on(&quot;change&quot;, () =&gt; {
+      setDoc(e.doc);
+    });
+    return e;
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const { blocks, pageCount } = useMemo(() =&gt; paginate(doc), [doc]);
+
+  const paper =
+    Object.entries(PAPER_SIZES).find(
+      ([, [w, h]]) =&gt; w === doc.pageWidth &amp;&amp; h === doc.pageHeight,
+    )?.[0] ?? &quot;custom&quot;;
+
+  return (
+    &lt;div
+      style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100vh&quot; }}
+    &gt;
+      &lt;div
+        style={{
+          display: &quot;flex&quot;,
+          alignItems: &quot;center&quot;,
+          gap: 12,
+          padding: 8,
+          background: &quot;white&quot;,
+          borderBottom: &quot;solid 1px #ddd&quot;,
+        }}
+      &gt;
+        &lt;label&gt;
+          paper:{&quot; &quot;}
+          &lt;select
+            value={paper}
+            onChange={(e) =&gt; {
+              const size =
+                PAPER_SIZES[e.target.value as keyof typeof PAPER_SIZES];
+              if (!size) return;
+              editor.exec(SetPageSize, size[0], size[1]);
+            }}
+          &gt;
+            {Object.keys(PAPER_SIZES).map((name) =&gt; (
+              &lt;option key={name} value={name}&gt;
+                {name}
+              &lt;/option&gt;
+            ))}
+            &lt;option value=&quot;custom&quot; hidden&gt;
+              Custom
+            &lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          width:{&quot; &quot;}
+          &lt;input
+            type=&quot;number&quot;
+            min={200}
+            max={2000}
+            value={doc.pageWidth}
+            style={{ width: 64 }}
+            onChange={(e) =&gt; {
+              const value = e.target.valueAsNumber;
+              if (!Number.isFinite(value) || value &lt; 200 || value &gt; 2000) {
+                return;
+              }
+              editor.exec(SetPageSize, value, doc.pageHeight);
+            }}
+          /&gt;{&quot; &quot;}
+          px
+        &lt;/label&gt;
+        &lt;label&gt;
+          height:{&quot; &quot;}
+          &lt;input
+            type=&quot;number&quot;
+            min={200}
+            max={2000}
+            value={doc.pageHeight}
+            style={{ width: 64 }}
+            onChange={(e) =&gt; {
+              const value = e.target.valueAsNumber;
+              if (!Number.isFinite(value) || value &lt; 200 || value &gt; 2000) {
+                return;
+              }
+              editor.exec(SetPageSize, doc.pageWidth, value);
+            }}
+          /&gt;{&quot; &quot;}
+          px
+        &lt;/label&gt;
+        &lt;label&gt;
+          margin:{&quot; &quot;}
+          &lt;input
+            type=&quot;number&quot;
+            min={0}
+            max={200}
+            value={doc.pageMargin}
+            style={{ width: 64 }}
+            onChange={(e) =&gt; {
+              const value = e.target.valueAsNumber;
+              if (!Number.isFinite(value) || value &lt; 0 || value &gt; 200) {
+                return;
+              }
+              editor.exec(SetPageMargin, value);
+            }}
+          /&gt;{&quot; &quot;}
+          px
+        &lt;/label&gt;
+      &lt;/div&gt;
+      &lt;div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          background: &quot;#e8eaed&quot;,
+          overflow: &quot;auto&quot;,
+        }}
+      &gt;
+        &lt;div style={{ width: &quot;fit-content&quot;, margin: &quot;0 auto&quot;, padding: 24 }}&gt;
+          &lt;div
+            style={{
+              position: &quot;relative&quot;,
+              width: doc.pageWidth,
+              height: pageCount * doc.pageHeight + (pageCount - 1) * PAGE_GAP,
+            }}
+          &gt;
+            &lt;div aria-hidden style={{ position: &quot;absolute&quot;, inset: 0 }}&gt;
+              {Array.from({ length: pageCount }, (_, i) =&gt; (
+                &lt;div
+                  key={i}
+                  data-sheet
+                  style={{
+                    position: &quot;absolute&quot;,
+                    top: i * (doc.pageHeight + PAGE_GAP),
+                    width: doc.pageWidth,
+                    height: doc.pageHeight,
+                    background: &quot;white&quot;,
+                    boxShadow: &quot;0 1px 3px rgba(0, 0, 0, 0.3)&quot;,
+                  }}
+                /&gt;
+              ))}
+            &lt;/div&gt;
+            &lt;div
+              ref={ref}
+              style={{
+                position: &quot;relative&quot;,
+                outline: &quot;none&quot;,
+                padding: `${doc.pageMargin}px ${doc.pageMargin}px 0`,
+                fontFamily: FONT_FAMILY,
+                fontSize: FONT_SIZE,
+                lineHeight: `${LINE_HEIGHT}px`,
+              }}
+            &gt;
+              {doc.children.map((b, i) =&gt; (
+                &lt;div key={NodeId(editor, b)} data-block&gt;
+                  {blocks[i]!.map((c, j) =&gt; (
+                    &lt;span
+                      key={j}
+                      style={{
+                        display: &quot;block&quot;,
+                        paddingTop: c.paddingTop || undefined,
+                      }}
+                    &gt;
+                      {c.text || &lt;br /&gt;}
+                    &lt;/span&gt;
+                  ))}
+                &lt;/div&gt;
+              ))}
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="basics-plain"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-4-basics-plain-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-4-basics-plain-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/basics/plain.stories.tsx">basics-plain · ./stories/basics/plain.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-4-basics-plain-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-4-basics-plain-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiline</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Multiline = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(&quot;Hello world.\nこんにちは。\n👍❤️🧑‍🧑‍🧒&quot;);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        backgroundColor: &quot;white&quot;,
+        border: &quot;solid 1px darkgray&quot;,
+        padding: 8,
+      }}
+    &gt;
+      {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+        &lt;div key={i}&gt;{r ? r : &lt;br /&gt;}&lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Singleline</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Singleline = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(&quot;Hello world.&quot;);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      singleline: true,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        backgroundColor: &quot;white&quot;,
+        border: &quot;solid 1px darkgray&quot;,
+        padding: 8,
+      }}
+    &gt;
+      {text ? text : &lt;br /&gt;}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Readonly</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Readonly = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(`Hello world.`);
+  const editor = useMemo(
+    () =&gt;
+      createPlainEditor({
+        text: text,
+        singleline: true,
+        onChange: setText,
+      }),
+    [],
+  );
+  const [readonly, setReadonly] = useState(editor.readonly);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    const cleanupInput = editor.input(ref.current);
+    const cleanupOnReadonly = editor.on(&quot;readonly&quot;, () =&gt; {
+      setReadonly(editor.readonly);
+    });
+    return () =&gt; {
+      cleanupInput();
+      cleanupOnReadonly();
+    };
+  }, []);
+  return (
+    &lt;div&gt;
+      &lt;div&gt;
+        &lt;button
+          onClick={() =&gt; {
+            editor.readonly = !readonly;
+          }}
+        &gt;
+          {readonly ? &quot;editable&quot; : &quot;readonly&quot;}
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          background: &quot;white&quot;,
+          color: readonly ? &quot;gray&quot; : undefined,
+        }}
+      &gt;
+        {text ? text : &lt;br /&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Placeholder</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Placeholder = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(&quot;&quot;);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      singleline: true,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+  return (
+    &lt;&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+        }}
+        aria-placeholder=&quot;Enter some text...&quot;
+      &gt;
+        {text}
+      &lt;/div&gt;
+      &lt;style&gt;{`
+[contenteditable]:empty:before {
+  content: attr(aria-placeholder) / &quot;&quot;;
+  pointer-events: none;
+  color: gray;
+}
+`}&lt;/style&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Highlight</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Highlight = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(
+    &quot;Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.&quot;,
+  );
+  const [searchText, setSearchText] = useState(&quot;dolor&quot;);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+
+  const reg = searchText ? new RegExp(`(${searchText})`) : null;
+
+  return (
+    &lt;div&gt;
+      &lt;div&gt;
+        &lt;label htmlFor=&quot;search&quot;&gt;search word&lt;/label&gt;
+        &lt;input
+          name=&quot;search&quot;
+          value={searchText}
+          onChange={(e) =&gt; setSearchText(e.target.value)}
+        /&gt;
+      &lt;/div&gt;
+      &lt;div ref={ref} style={{ background: &quot;white&quot; }}&gt;
+        {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+          &lt;div key={i}&gt;
+            {r ? (
+              (reg ? r.split(reg) : [r]).map((t, j) =&gt;
+                t === searchText ? (
+                  &lt;mark key={j}&gt;{t}&lt;/mark&gt;
+                ) : (
+                  &lt;span key={j}&gt;{t}&lt;/span&gt;
+                ),
+              )
+            ) : (
+              &lt;br /&gt;
+            )}
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Command</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Command = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(&quot;Hello world.\nこんにちは。\n👍❤️🧑‍🧑‍🧒&quot;);
+  const editor = useMemo(
+    () =&gt;
+      createPlainEditor({
+        text: text,
+        onChange: setText,
+      }),
+    [],
+  );
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const [insertText, setInsertText] = useState(&quot;text&quot;);
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        style={{
+          padding: 4,
+          display: &quot;flex&quot;,
+          flexDirection: &quot;column&quot;,
+          gap: 4,
+        }}
+      &gt;
+        &lt;div&gt;
+          &lt;input
+            value={insertText}
+            onChange={(e) =&gt; {
+              setInsertText(e.target.value);
+            }}
+          /&gt;
+          &lt;button
+            onClick={() =&gt; {
+              editor.exec(InsertText, insertText);
+            }}
+          &gt;
+            insert
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;button
+            onClick={() =&gt; {
+              editor.exec(Delete);
+            }}
+          &gt;
+            delete selection
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;button
+            onClick={() =&gt; {
+              document.getSelection()?.modify(&quot;move&quot;, &quot;forward&quot;, &quot;character&quot;);
+              ref.current?.focus();
+            }}
+          &gt;
+            move forward
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; {
+              document
+                .getSelection()
+                ?.modify(&quot;move&quot;, &quot;backward&quot;, &quot;character&quot;);
+              ref.current?.focus();
+            }}
+          &gt;
+            move backward
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; {
+              document
+                .getSelection()
+                ?.modify(&quot;extend&quot;, &quot;forward&quot;, &quot;character&quot;);
+              ref.current?.focus();
+            }}
+          &gt;
+            move focus forward
+          &lt;/button&gt;
+          &lt;button
+            onClick={() =&gt; {
+              document
+                .getSelection()
+                ?.modify(&quot;extend&quot;, &quot;backward&quot;, &quot;character&quot;);
+              ref.current?.focus();
+            }}
+          &gt;
+            move focus backward
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;button
+            disabled={!editor.exec(Undoable)}
+            onClick={() =&gt; {
+              editor.exec(Undo);
+            }}
+          &gt;
+            undo
+          &lt;/button&gt;
+          &lt;button
+            disabled={!editor.exec(Redoable)}
+            onClick={() =&gt; {
+              editor.exec(Redo);
+            }}
+          &gt;
+            redo
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+          &lt;div key={i}&gt;{r ? r : &lt;br /&gt;}&lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Span As Block</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SpanAsBlock = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(&quot;Hello world.\nこんにちは。\n👍❤️🧑‍🧑‍🧒&quot;);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      isBlock: (node) =&gt; !!node.dataset.line,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        backgroundColor: &quot;white&quot;,
+        border: &quot;solid 1px darkgray&quot;,
+        padding: 8,
+      }}
+    &gt;
+      {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+        &lt;span key={i} data-line style={{ display: &quot;block&quot; }}&gt;
+          {r ? r : &lt;br /&gt;}
+        &lt;/span&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Rtl</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Rtl = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(`היום התחלתי לכתוב מסמך חדש בעורך הזה.
+עורך הטקסט הזה תומך בכתיבה דו־כיוונית לפי תקן Unicode.
+המסמך כולל 3 פסקאות, וגם מעט ניקוד: שָׁלוֹם.`);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        direction: &quot;rtl&quot;,
+        background: &quot;white&quot;,
+      }}
+    &gt;
+      {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+        &lt;div key={i}&gt;{r ? r : &lt;br /&gt;}&lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Vertical</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Vertical = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] =
+    useState(`春は、あけぼの。やうやうしろくなりゆく山ぎは、すこし明かりて、紫だちたる雲の、細くたなびきたる。
+夏は、夜。月のころはさらなり。闇もなほ、蛍の多く飛びちがひたる。また、ただ一つ二つなど、ほのかにうち光りて行くも、をかし。雨など降るも、をかし。
+秋は、夕暮。夕日のさして、山の端いと近うなりたるに、烏の寝どころへ行くとて、三つ四つ、二つ三つなど、飛びいそぐさへあはれなり。まいて、雁などのつらねたるが、いと小さく見ゆるは、いとをかし。日入りはてて、風の音、虫の音など、はた、言ふべきにあらず。
+冬は、つとめて。雪の降りたるは、言ふべきにもあらず。霜のいと白きも。またさらでも、いと寒きに、火など急ぎおこして、炭持てわたるも、いとつきづきし。昼になりて、ぬるくゆるびもていけば、火桶の火も、白き灰がちになりて、わろし。`);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text: text,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        writingMode: &quot;vertical-rl&quot;,
+        background: &quot;white&quot;,
+        height: 400,
+      }}
+    &gt;
+      {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+        &lt;div key={i}&gt;{r ? r : &lt;br /&gt;}&lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-segmenter"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-5-advanced-segmenter-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-5-advanced-segmenter-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/Segmenter.stories.tsx">advanced-segmenter · ./stories/advanced/Segmenter.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-5-advanced-segmenter-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-5-advanced-segmenter-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Segmenter</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Segmenter = () =&gt; {
+  type Granularity = &quot;grapheme&quot; | &quot;word&quot; | &quot;sentence&quot;;
+  const [text, setText] = useState(
+    &quot;すもももももももものうち。\n\n吾輩 （ わがはい ） は猫である。名前はまだ無い。&quot;,
+  );
+
+  const editor = useMemo(
+    () =&gt; createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),
+    [],
+  );
+  // the lines are keyed by node id, so the doc is needed in addition to the text
+  const [doc, setDoc] = useState(() =&gt; editor.doc);
+  useEffect(() =&gt; editor.on(&quot;change&quot;, () =&gt; setDoc(editor.doc)), []);
+
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const [locale, setLocale] = useState(&quot;ja&quot;);
+  const [granularity, setGranularity] = useState&lt;Granularity&gt;(&quot;word&quot;);
+
+  const segmenter = useMemo(() =&gt; {
+    if (!Intl?.Segmenter) {
+      return null;
+    }
+
+    return new Intl.Segmenter(locale, {
+      granularity,
+    });
+  }, [locale, granularity]);
+
+  if (!segmenter) {
+    return &lt;div&gt;{&quot;Intl.Segmenter is not supported in this browser.&quot;}&lt;/div&gt;;
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;div&gt;
+        &lt;select value={locale} onChange={(e) =&gt; setLocale(e.target.value)}&gt;
+          &lt;option value={&quot;ja&quot;}&gt;ja&lt;/option&gt;
+          &lt;option value={&quot;en&quot;}&gt;en&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;select
+          value={granularity}
+          onChange={(e) =&gt; setGranularity(e.target.value as Granularity)}
+        &gt;
+          &lt;option value={&quot;grapheme&quot;}&gt;grapheme&lt;/option&gt;
+          &lt;option value={&quot;word&quot;}&gt;word&lt;/option&gt;
+          &lt;option value={&quot;sentence&quot;}&gt;sentence&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div ref={ref} style={style}&gt;
+        {text.split(&quot;\n&quot;).map((t, i) =&gt; (
+          &lt;Row
+            key={NodeId(editor, doc.children[i]!)}
+            text={t}
+            segmenter={segmenter}
+          /&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-aisdk"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-6-advanced-with-aisdk-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-6-advanced-with-aisdk-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With AiSdk.stories.tsx">advanced-with-aisdk · ./stories/advanced/With AiSdk.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-6-advanced-with-aisdk-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-6-advanced-with-aisdk-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Ai Sdk</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithAiSdk = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(INITIAL_TEXT);
+  const [aiRange, setAiRange] = useState&lt;[number, number] | null&gt;(null);
+  const [streaming, setStreaming] = useState(false);
+  const abortRef = useRef&lt;AbortController | null&gt;(null);
+
+  const editor = useMemo(
+    () =&gt; createPlainEditor({ text: INITIAL_TEXT, onChange: setText }),
+    [],
+  );
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    const cleanup = editor.input(ref.current);
+    return () =&gt; {
+      abortRef.current?.abort();
+      cleanup();
+    };
+  }, []);
+
+  const rows: ReactNode[] = [];
+  let offset = 0;
+  text.split(&quot;\n&quot;).forEach((line, i) =&gt; {
+    const lineStart = offset;
+    offset += line.length + 1;
+    let content: ReactNode = line;
+    if (aiRange) {
+      const start = Math.max(aiRange[0] - lineStart, 0);
+      const end = Math.min(aiRange[1] - lineStart, line.length);
+      if (start &lt; end) {
+        content = (
+          &lt;&gt;
+            {line.slice(0, start)}
+            &lt;span style={{ backgroundColor: &quot;#e0edff&quot; }}&gt;
+              {line.slice(start, end)}
+            &lt;/span&gt;
+            {line.slice(end)}
+          &lt;/&gt;
+        );
+      }
+    }
+    rows.push(&lt;div key={i}&gt;{line ? content : &lt;br /&gt;}&lt;/div&gt;);
+  });
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        style={{
+          marginBottom: 8,
+          display: &quot;flex&quot;,
+          gap: 8,
+          alignItems: &quot;center&quot;,
+        }}
+      &gt;
+        {streaming ? (
+          &lt;button
+            onClick={(e) =&gt; {
+              e.preventDefault();
+              abortRef.current?.abort();
+            }}
+          &gt;
+            ⏹ Stop
+          &lt;/button&gt;
+        ) : (
+          &lt;button
+            onClick={async (e) =&gt; {
+              e.preventDefault();
+              const caret = Math.min(...editor.selection);
+              const controller = new AbortController();
+              abortRef.current = controller;
+              setStreaming(true);
+              try {
+                await insertTextStream(
+                  editor,
+                  streamAiCompletion(
+                    sliceText(editor.doc, 0, caret),
+                    controller.signal,
+                  ),
+                  caret,
+                  setAiRange,
+                );
+              } finally {
+                abortRef.current = null;
+                setStreaming(false);
+              }
+            }}
+          &gt;
+            ✨ Continue writing
+          &lt;/button&gt;
+        )}
+      &lt;/div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {rows}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-diff"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-7-advanced-with-diff-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-7-advanced-with-diff-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Diff.stories.tsx">advanced-with-diff · ./stories/advanced/With Diff.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-7-advanced-with-diff-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-7-advanced-with-diff-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Diff</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithDiff = () =&gt; {
+  const [baseText, setBaseText] = useState(
+    &quot;This line is removed on the right.\njust some text\nabcd\nefgh\nSome more text\nSome more text\nSome more text&quot;,
+  );
+  const [targetText, setTargetText] = useState(
+    &quot;just some text\nabcz\nzzzzefgh\nSome more text.\nThis line is removed on the left.&quot;,
+  );
+
+  const result = useMemo(() =&gt; {
+    const getLines = (v: string) =&gt; {
+      const trimmedValue = v.endsWith(&quot;\n&quot;) ? v.slice(0, -1) : v;
+      return trimmedValue.split(&quot;\n&quot;);
+    };
+
+    const diff = diffLines(baseText, targetText);
+
+    let baseCount = 0;
+    let targetCount = 0;
+    const base: DiffResult = {};
+    const target: DiffResult = {};
+    for (let diffIndex = 0; diffIndex &lt; diff.length; diffIndex++) {
+      const { removed, added, value } = diff[diffIndex]!;
+      const lines = getLines(value);
+      if (!removed &amp;&amp; !added) {
+        baseCount += lines.length;
+        targetCount += lines.length;
+      }
+      if (removed) {
+        const next = diff[diffIndex + 1];
+        if (next &amp;&amp; next.added) {
+          const nextLines = getLines(next.value);
+
+          const maxLength = Math.max(lines.length, nextLines.length);
+          for (let i = 0; i &lt; maxLength; i++) {
+            const b = lines[i];
+            const t = nextLines[i];
+            if (b != null &amp;&amp; t != null) {
+              const charDiff = diffChars(b, t);
+              base[baseCount] = charDiff;
+              target[targetCount] = charDiff;
+            }
+            if (b != null) {
+              if (!base[baseCount]) {
+                base[baseCount] = true;
+              }
+              baseCount++;
+            }
+            if (t != null) {
+              if (!target[targetCount]) {
+                target[targetCount] = true;
+              }
+              targetCount++;
+            }
+          }
+          diffIndex++;
+          continue;
+        }
+        for (const l of lines) {
+          base[baseCount] = true;
+          baseCount++;
+        }
+      }
+      if (added) {
+        for (const l of lines) {
+          target[targetCount] = true;
+          targetCount++;
+        }
+      }
+    }
+    return { base, target };
+  }, [baseText, targetText]);
+
+  return (
+    &lt;div style={{ display: &quot;flex&quot;, gap: 4, width: &quot;100vw&quot; }}&gt;
+      &lt;Editor
+        type=&quot;base&quot;
+        result={result.base}
+        text={baseText}
+        onChange={setBaseText}
+      /&gt;
+      &lt;Editor
+        type=&quot;target&quot;
+        result={result.target}
+        text={targetText}
+        onChange={setTargetText}
+      /&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-kuromojin"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-8-advanced-with-kuromojin-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-8-advanced-with-kuromojin-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Kuromojin.stories.tsx">advanced-with-kuromojin · ./stories/advanced/With Kuromojin.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-8-advanced-with-kuromojin-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-8-advanced-with-kuromojin-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Kuromojin</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithKuromojin = () =&gt; {
+  const [tokenizer, setTokenizer] = useState&lt;Tokenizer | string | null&gt;(null);
+
+  useEffect(() =&gt; {
+    (async () =&gt; {
+      const tokenizer = await getTokenizer();
+      setTokenizer(tokenizer);
+    })().catch((e) =&gt; {
+      setTokenizer(e.toString());
+    });
+  }, []);
+
+  if (!tokenizer) {
+    return &lt;div&gt;{&quot;Loading dictionaries&quot;}&lt;/div&gt;;
+  }
+  if (typeof tokenizer === &quot;string&quot;) {
+    return &lt;div&gt;Error: {tokenizer.toString()}&lt;/div&gt;;
+  }
+
+  return (
+    &lt;div style={{ marginTop: 32 }}&gt;
+      &lt;Editor tokenizer={tokenizer} /&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-linkifyjs"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-9-advanced-with-linkifyjs-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-9-advanced-with-linkifyjs-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Linkifyjs.stories.tsx">advanced-with-linkifyjs · ./stories/advanced/With Linkifyjs.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-9-advanced-with-linkifyjs-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-9-advanced-with-linkifyjs-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Linkifyjs</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithLinkifyjs = () =&gt; {
+  const [text, setText] = useState(
+    `Click this url https://github.com/inokawa/editate !`,
+  );
+
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+
+  return (
+    &lt;div ref={ref} style={{ background: &quot;white&quot;, padding: 4 }}&gt;
+      {text.split(&quot;\n&quot;).map((line, i) =&gt; {
+        const tokens = linkify.find(line);
+        const spans: ReactElement[] = [];
+        let endIndex = 0;
+        let j = 0;
+        for (; j &lt; tokens.length; j++) {
+          const t = tokens[j];
+          spans.push(&lt;span key={j}&gt;{line.slice(endIndex, t.start)}&lt;/span&gt;);
+          spans.push(
+            &lt;Link key={j + &quot;_link&quot;} href={t.href}&gt;
+              {line.slice(t.start, t.end)}
+            &lt;/Link&gt;,
+          );
+          endIndex = t.end;
+        }
+        spans.push(&lt;span key={j}&gt;{line.slice(endIndex)}&lt;/span&gt;);
+
+        return &lt;div key={i}&gt;{line ? spans : &lt;br /&gt;}&lt;/div&gt;;
+      })}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-nodeemoji"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-10-advanced-with-nodeemoji-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-10-advanced-with-nodeemoji-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With NodeEmoji.stories.tsx">advanced-with-nodeemoji · ./stories/advanced/With NodeEmoji.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-10-advanced-with-nodeemoji-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-10-advanced-with-nodeemoji-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Node Emoji</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithNodeEmoji = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(`Type : to show suggestions 💪\n`);
+  const [pos, setPos] = useState&lt;{
+    top: number;
+    left: number;
+    caret: number;
+  } | null&gt;(null);
+  const [index, setIndex] = useState&lt;number&gt;(0);
+
+  const targetText = pos ? text.slice(0, pos.caret) : text;
+  const match = pos &amp;&amp; targetText.match(MENTION_REG);
+  const name = match?.[1] ?? &quot;&quot;;
+  const filtered = useMemo(
+    () =&gt; emoji.search(name).slice(0, MAX_LIST_LENGTH),
+    [name],
+  );
+  const complete = (i: number) =&gt; {
+    if (!ref.current || !pos) return;
+    const selected = filtered[i].emoji;
+    editor.exec(ReplaceText, `${selected} `, [
+      pos.caret - name.length - 1,
+      pos.caret,
+    ]);
+    setPos(null);
+    setIndex(0);
+  };
+
+  const onUp = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setIndex((prev) =&gt; (prev &lt;= 0 ? filtered.length - 1 : prev - 1));
+  });
+  const onDown = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setIndex((prev) =&gt; (prev &gt;= filtered.length - 1 ? 0 : prev + 1));
+  });
+  const onComplete = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    complete(index);
+  });
+  const onClose = useEffectEvent(() =&gt; {
+    if (!pos || !filtered.length) return false;
+    setPos(null);
+    setIndex(0);
+  });
+
+  const editor = useMemo(() =&gt; {
+    return createPlainEditor({
+      text: text,
+      onChange: setText,
+    })
+      .exec(keymapPlugin, {
+        ArrowUp: onUp,
+        ArrowDown: onDown,
+        Enter: onComplete,
+        Escape: onClose,
+      })
+      .exec(selectionRectPlugin, (getRect) =&gt; {
+        const selectionStart = Math.min(...editor.selection);
+        if (MENTION_REG.test(sliceText(editor.doc, 0, selectionStart))) {
+          const r = getRect();
+          setPos({
+            top: r.top + r.height,
+            left: r.left,
+            caret: selectionStart,
+          });
+        } else {
+          setPos(null);
+        }
+        setIndex(0);
+      });
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+        }}
+      &gt;
+        {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+          &lt;div key={i}&gt;{r ? r : &lt;br /&gt;}&lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+      {pos &amp;&amp;
+        createPortal(
+          &lt;Menu
+            top={pos.top}
+            left={pos.left}
+            chars={filtered}
+            index={index}
+            complete={complete}
+          /&gt;,
+          document.body,
+        )}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-prism"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-11-advanced-with-prism-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-11-advanced-with-prism-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Prism.stories.tsx">advanced-with-prism · ./stories/advanced/With Prism.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-11-advanced-with-prism-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-11-advanced-with-prism-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Prism</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithPrism = () =&gt; {
+  const [text, setText] = useState(
+    `import React, { useState } from &quot;react&quot;;
+
+function Example() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;You clicked {count} times&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+        Click me
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}`,
+  );
+
+  const editor = useMemo(
+    () =&gt; createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),
+    [],
+  );
+  // the lines are keyed by node id, so the doc is needed in addition to the text
+  const [doc, setDoc] = useState(() =&gt; editor.doc);
+  useEffect(() =&gt; editor.on(&quot;change&quot;, () =&gt; setDoc(editor.doc)), []);
+
+  const ref = useRef&lt;HTMLPreElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  return (
+    &lt;pre ref={ref} className=&quot;language-jsx&quot; style={{ padding: 4 }}&gt;
+      {tokenizeLines(text).map((line, i) =&gt; (
+        &lt;div key={NodeId(editor, doc.children[i]!)}&gt;
+          {line.length ? (
+            line.map((seg, j) =&gt; (
+              &lt;span key={j} className={seg.className}&gt;
+                {seg.text}
+              &lt;/span&gt;
+            ))
+          ) : (
+            &lt;br /&gt;
+          )}
+        &lt;/div&gt;
+      ))}
+    &lt;/pre&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-remark"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-12-advanced-with-remark-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-12-advanced-with-remark-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Remark.stories.tsx">advanced-with-remark · ./stories/advanced/With Remark.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-12-advanced-with-remark-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-12-advanced-with-remark-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Remark</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithRemark = () =&gt; {
+  const [text, setText] = useState(
+    &quot;# Hello world\n\nThis text is markdown.\n*Emphasis*, **importance**, and ~~strikethrough~~.\n\n&gt; Quote with `inline code`.\n\n- List with a [link](https://example.com)\n\n```js\nconst code = &#39;block&#39;;\n```\n\n---&quot;,
+  );
+
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text,
+      isBlock: (n) =&gt; !!n.dataset.block,
+      onChange: setText,
+    }).input(ref.current);
+  }, []);
+
+  return (
+    &lt;div
+      ref={ref}
+      style={{
+        background: &quot;white&quot;,
+        border: &quot;solid 1px #ccc&quot;,
+        borderRadius: 8,
+        maxWidth: 640,
+        minHeight: 160,
+        padding: 16,
+        fontFamily:
+          &quot;-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif&quot;,
+        fontSize: 15,
+        lineHeight: 1.6,
+      }}
+    &gt;
+      {processor.processSync(text).result}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-shiki"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-13-advanced-with-shiki-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-13-advanced-with-shiki-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Shiki.stories.tsx">advanced-with-shiki · ./stories/advanced/With Shiki.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-13-advanced-with-shiki-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-13-advanced-with-shiki-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Shiki</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithShiki = () =&gt; {
+  const [text, setText] = useState(
+    `import React, { useState } from &quot;react&quot;;
+
+function Example() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;You clicked {count} times&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+        Click me
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}`,
+  );
+
+  const editor = useMemo(
+    () =&gt; createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),
+    [],
+  );
+  // the lines are keyed by node id, so the doc is needed in addition to the text
+  const [doc, setDoc] = useState(() =&gt; editor.doc);
+  useEffect(() =&gt; editor.on(&quot;change&quot;, () =&gt; setDoc(editor.doc)), []);
+
+  const [highlighter, setHighlighter] = useState&lt;Highlighter | null&gt;(null);
+  useEffect(() =&gt; {
+    let disposed = false;
+    createHighlighter({ themes: [THEME], langs: [&quot;jsx&quot;] }).then((h) =&gt; {
+      if (disposed) {
+        h.dispose();
+        return;
+      }
+      setHighlighter(h);
+    });
+    return () =&gt; {
+      disposed = true;
+    };
+  }, []);
+
+  const ref = useRef&lt;HTMLPreElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!highlighter || !ref.current) return;
+    return editor.input(ref.current);
+  }, [highlighter]);
+
+  if (!highlighter) return null;
+
+  const { tokens, bg, fg } = highlighter.codeToTokens(text, {
+    lang: &quot;jsx&quot;,
+    theme: THEME,
+  });
+
+  return (
+    &lt;pre
+      ref={ref}
+      style={{
+        background: bg,
+        color: fg,
+        padding: 4,
+      }}
+    &gt;
+      {tokens.map((line, i) =&gt; (
+        &lt;div key={NodeId(editor, doc.children[i]!)}&gt;
+          {line.length ? (
+            line.map((t, j) =&gt; (
+              &lt;span key={j} style={{ color: t.color }}&gt;
+                {t.content}
+              &lt;/span&gt;
+            ))
+          ) : (
+            &lt;br /&gt;
+          )}
+        &lt;/div&gt;
+      ))}
+    &lt;/pre&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-stoneengine"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-14-advanced-with-stoneengine-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-14-advanced-with-stoneengine-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With StoneEngine.stories.tsx">advanced-with-stoneengine · ./stories/advanced/With StoneEngine.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-14-advanced-with-stoneengine-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-14-advanced-with-stoneengine-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Stone Engine</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithStoneEngine = () =&gt; {
+  const [text, setText] =
+    useState(`春は、あけぼの。やうやうしろくなりゆく山ぎは、すこし明かりて、紫だちたる雲の、細くたなびきたる。
+夏は、夜。月のころはさらなり。闇もなほ、蛍の多く飛びちがひたる。また、ただ一つ二つなど、ほのかにうち光りて行くも、をかし。雨など降るも、をかし。
+秋は、夕暮。夕日のさして、山の端いと近うなりたるに、烏の寝どころへ行くとて、三つ四つ、二つ三つなど、飛びいそぐさへあはれなり。まいて、雁などのつらねたるが、いと小さく見ゆるは、いとをかし。日入りはてて、風の音、虫の音など、はた、言ふべきにあらず。
+冬は、つとめて。雪の降りたるは、言ふべきにもあらず。霜のいと白きも。またさらでも、いと寒きに、火など急ぎおこして、炭持てわたるも、いとつきづきし。昼になりて、ぬるくゆるびもていけば、火桶の火も、白き灰がちになりて、わろし。`);
+  const [direction, setDirection] =
+    useState&lt;NonNullable&lt;StoneOptions[&quot;direction&quot;]&gt;&gt;(&quot;tbRl&quot;);
+  const [textAlign, setTextAlign] =
+    useState&lt;NonNullable&lt;StoneOptions[&quot;textAlign&quot;]&gt;&gt;(&quot;leading&quot;);
+  const [punctuationMode, setPunctuationMode] =
+    useState&lt;NonNullable&lt;StoneOptions[&quot;punctuationMode&quot;]&gt;&gt;(&quot;stone&quot;);
+  const [kinsoku, setKinsoku] = useState(true);
+  const [dividesByWords, setDividesByWords] = useState(true);
+
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return createPlainEditor({
+      text,
+      onChange: setText,
+    })
+      .exec(scrollToSelectionPlugin)
+      .input(ref.current);
+  }, []);
+
+  const vertical = direction === &quot;tbRl&quot;;
+  const layout = layoutText(
+    text,
+    {
+      fontSize: FONT_SIZE,
+      lineHeightScale: LINE_HEIGHT_SCALE,
+      direction,
+      textAlign,
+      punctuationMode,
+      kinsoku,
+      dividesByWords,
+    },
+    getSharedCanvasMeasurer()!,
+    vertical ? { height: MEASURE } : { width: MEASURE },
+  );
+  const paragraphs = project(layout);
+  const size = layout.adjustFontSize;
+  const japaneseFont = layout.fonts.find((f) =&gt; f.script === &quot;japanese&quot;)!;
+
+  // block-axis start of a line, from the right in vertical writing
+  const blockStart = (line: number): number =&gt; {
+    const frame = layout.firstRunFrame(line);
+    return vertical ? layout.renderedSize.width - frame.x - size : frame.y;
+  };
+  const lineStyle = (line: number): CSSProperties =&gt; ({
+    display: &quot;block&quot;,
+    // never wrap, and keep the spaces the layout left at line ends
+    whiteSpace: &quot;pre&quot;,
+    lineHeight: `${size}px`,
+    blockSize: size,
+    marginBlockStart:
+      line === 0
+        ? blockStart(0) || undefined
+        : blockStart(line) - blockStart(line - 1) - size,
+  });
+
+  return (
+    &lt;div&gt;
+      &lt;div
+        style={{
+          display: &quot;flex&quot;,
+          alignItems: &quot;center&quot;,
+          gap: 12,
+          padding: 4,
+          paddingBottom: 8,
+        }}
+      &gt;
+        &lt;select
+          value={direction}
+          onChange={(e) =&gt; {
+            setDirection(e.target.value as typeof direction);
+          }}
+        &gt;
+          &lt;option value=&quot;tbRl&quot;&gt;vertical&lt;/option&gt;
+          &lt;option value=&quot;lrTb&quot;&gt;horizontal&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;select
+          value={textAlign}
+          onChange={(e) =&gt; {
+            setTextAlign(e.target.value as typeof textAlign);
+          }}
+        &gt;
+          &lt;option value=&quot;leading&quot;&gt;leading&lt;/option&gt;
+          &lt;option value=&quot;center&quot;&gt;center&lt;/option&gt;
+          &lt;option value=&quot;trailing&quot;&gt;trailing&lt;/option&gt;
+          &lt;option value=&quot;justify&quot;&gt;justify&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;select
+          value={punctuationMode}
+          onChange={(e) =&gt; {
+            setPunctuationMode(e.target.value as typeof punctuationMode);
+          }}
+        &gt;
+          &lt;option value=&quot;stone&quot;&gt;punctuation: stone&lt;/option&gt;
+          &lt;option value=&quot;whole&quot;&gt;punctuation: whole&lt;/option&gt;
+          &lt;option value=&quot;half&quot;&gt;punctuation: half&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;label&gt;
+          &lt;input
+            type=&quot;checkbox&quot;
+            checked={kinsoku}
+            onChange={(e) =&gt; {
+              setKinsoku(e.target.checked);
+            }}
+          /&gt;
+          kinsoku
+        &lt;/label&gt;
+        &lt;label&gt;
+          &lt;input
+            type=&quot;checkbox&quot;
+            checked={dividesByWords}
+            onChange={(e) =&gt; {
+              setDividesByWords(e.target.checked);
+            }}
+          /&gt;
+          divide by words
+        &lt;/label&gt;
+      &lt;/div&gt;
+      &lt;div
+        style={{
+          // the columns start at the right edge and overflow to the left
+          writingMode: vertical ? &quot;vertical-rl&quot; : undefined,
+          width: &quot;100%&quot;,
+          boxSizing: &quot;border-box&quot;,
+          overflow: &quot;auto&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          background: &quot;white&quot;,
+          padding: 8,
+          maxHeight: vertical ? undefined : 480,
+        }}
+      &gt;
+        &lt;div
+          ref={ref}
+          style={{
+            outline: &quot;none&quot;,
+            // the strut must match the layout&#39;s font, or the line boxes grow past the line height
+            fontFamily: japaneseFont.family,
+            fontSize: size,
+            // the layout decides all spacing, so the browser&#39;s kerning, punctuation trimming and autospacing are off
+            fontKerning: &quot;none&quot;,
+            fontVariantLigatures: &quot;none&quot;,
+            textSpacingTrim: &quot;space-all&quot;,
+            textAutospace: &quot;no-autospace&quot;,
+            inlineSize: MEASURE,
+          }}
+        &gt;
+          {paragraphs.map((lines, i) =&gt; (
+            &lt;div key={i}&gt;
+              {lines.map(({ line, spans }, j) =&gt; (
+                &lt;span key={j} style={lineStyle(line)}&gt;
+                  {spans.length ? (
+                    spans.map((s, k) =&gt; (
+                      &lt;span key={k} style={s.style}&gt;
+                        {s.text}
+                      &lt;/span&gt;
+                    ))
+                  ) : (
+                    &lt;br /&gt;
+                  )}
+                &lt;/span&gt;
+              ))}
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="advanced-with-textlint"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-15-advanced-with-textlint-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-15-advanced-with-textlint-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/advanced/With Textlint.stories.tsx">advanced-with-textlint · ./stories/advanced/With Textlint.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-15-advanced-with-textlint-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-15-advanced-with-textlint-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Textlint</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithTextlint = () =&gt; {
+  const [text, setText] = useState(
+    &quot;⾼齢者の活躍と地域における⽀えあいの\u0019推進\u0010。\nホ゜ケット エンシ゛ン\nテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテストテスト&quot;,
+  );
+  const editor = useMemo(
+    () =&gt; createPlainEditor({ text, onChange: setText }).exec(nodeIdPlugin),
+    [],
+  );
+  // the lines are keyed by node id, so the doc is needed in addition to the text
+  const [doc, setDoc] = useState(() =&gt; editor.doc);
+  useEffect(() =&gt; editor.on(&quot;change&quot;, () =&gt; setDoc(editor.doc)), []);
+
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    return editor.input(ref.current);
+  }, []);
+
+  const [tokens, setTokens] = useState&lt;TextlintMessage[]&gt;([]);
+  useEffect(() =&gt; {
+    let aborted = false;
+    (async () =&gt; {
+      const res = await kernel.lintText(text, options);
+      if (aborted) return;
+      setTokens(res.messages);
+    })();
+    return () =&gt; {
+      aborted = true;
+    };
+  }, [text]);
+
+  const tokensByLine = tokens.reduce(
+    (acc, t) =&gt; {
+      const { line, column } = t.loc.start;
+      if (!acc[line]) acc[line] = {};
+      if (!acc[line][column]) acc[line][column] = [];
+      acc[line][column].push(t);
+      return acc;
+    },
+    {} as { [key: number]: { [column: number]: TextlintMessage[] } },
+  );
+
+  return (
+    &lt;div style={{ marginTop: 32 }}&gt;
+      &lt;div ref={ref} style={style}&gt;
+        {text.split(&quot;\n&quot;).map((l, i) =&gt; {
+          const texts: (React.ReactElement | string)[] = [];
+          const tokensMap = tokensByLine[i + 1] || {};
+          let prevEnd = 0;
+          for (const token of Object.values(tokensMap)) {
+            const start = token[0].loc.start.column - 1;
+            const end = token[0].loc.end.column - 1;
+            texts.push(l.slice(prevEnd, start));
+            texts.push(
+              &lt;Mark key={start} token={token}&gt;
+                {l.slice(start, end)}
+              &lt;/Mark&gt;,
+            );
+            prevEnd = end;
+          }
+          texts.push(l.slice(prevEnd));
+
+          return (
+            &lt;div key={NodeId(editor, doc.children[i]!)}&gt;
+              {l ? texts : &lt;br /&gt;}
+            &lt;/div&gt;
+          );
+        })}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="repro-composition"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="createPlainEditor">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> createPlainEditor</h2>
+      <div class="badges">
+        <label for="c-16-repro-composition-props" class="badge ok as-toggle">7 prop types</label>
+        
+        <label for="c-16-repro-composition-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/repro/composition.stories.tsx">repro-composition · ./stories/repro/composition.stories.tsx</div>
+    
+    <div class="hint">A function to initialize editor with plaintext.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-16-repro-composition-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-16-repro-composition-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">7 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::createPlainEditor</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>/**
+ * TODO
+ */
+isBlock?: (node: HTMLElement) =&gt; boolean
+
+/**
+ * Callback invoked when document changes.
+ */
+onChange: (text: string) =&gt; void
+
+/**
+ * Callback invoked when errors happen.
+ */
+onError?: (message: string) =&gt; never = `throw new Error(message)`
+
+/**
+ * Callback invoked when errors happen.
+ */
+onWarn?: (message: string) =&gt; void = console.warn
+
+/**
+ * The state editable or not.
+ */
+readonly?: boolean
+
+/**
+ * TODO
+ */
+singleline?: boolean
+
+/**
+ * Initial document text.
+ */
+text: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { createPlainEditor } from 'editate';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tap During Composition Resets Caret</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Repro: a pointer tap that ends an IME composition is discarded.
+
+When a word is still composing (e.g. Android GBoard keeps it underlined until
+you commit), tapping elsewhere moves the DOM caret — but `flushInput` reverts
+the composition and restores the *model* selection, so the caret springs back
+to where the composition was and the IME re-composes the word. Only
+reproducible with a composing IME (a hardware keyboard / desktop commits each
+keystroke, so there is no open composition to fight).
+
+The `editor.selection` readout below ends at the sprung-back position, not
+where you tapped.</div>
+              <pre><code>const TapDuringCompositionResetsCaret = () =&gt; {
+  const ref = useRef&lt;HTMLDivElement&gt;(null);
+  const [text, setText] = useState(
+    &quot;Type a word in the middle, then tap here.&quot;,
+  );
+  const [selection, setSelection] = useState&lt;readonly [number, number]&gt;([
+    0, 0,
+  ]);
+
+  useEffect(() =&gt; {
+    if (!ref.current) return;
+    const editor = createPlainEditor({ text, onChange: setText });
+    const offSelection = editor.on(&quot;selectionchange&quot;, () =&gt; {
+      setSelection(editor.selection);
+    });
+    const cleanup = editor.input(ref.current);
+    return () =&gt; {
+      offSelection();
+      cleanup();
+    };
+  }, []);
+
+  return (
+    &lt;div style={{ fontFamily: &quot;sans-serif&quot;, maxWidth: 600 }}&gt;
+      &lt;ol&gt;
+        &lt;li&gt;
+          Open this story on an &lt;b&gt;Android&lt;/b&gt; device (GBoard or another
+          composing IME).
+        &lt;/li&gt;
+        &lt;li&gt;Put the caret somewhere in the middle of the line.&lt;/li&gt;
+        &lt;li&gt;
+          Type a few letters but do &lt;b&gt;not&lt;/b&gt; press space or accept a
+          suggestion — leave the word &lt;b&gt;composing&lt;/b&gt; (underlined).
+        &lt;/li&gt;
+        &lt;li&gt;
+          &lt;b&gt;Tap at the end&lt;/b&gt; of the line to move the caret there.
+        &lt;/li&gt;
+      &lt;/ol&gt;
+      &lt;p&gt;
+        &lt;b&gt;Expected:&lt;/b&gt; the caret stays where you tapped.
+        &lt;br /&gt;
+        &lt;b&gt;Bug:&lt;/b&gt; the caret springs back to the composing word and the IME
+        re-composes it.
+      &lt;/p&gt;
+      &lt;div
+        ref={ref}
+        style={{
+          backgroundColor: &quot;white&quot;,
+          border: &quot;solid 1px darkgray&quot;,
+          padding: 8,
+          minHeight: 96,
+          fontSize: 20,
+        }}
+      &gt;
+        {text.split(&quot;\n&quot;).map((r, i) =&gt; (
+          &lt;div key={i}&gt;{r ? r : &lt;br /&gt;}&lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;pre&gt;editor.selection: {JSON.stringify(selection)}&lt;/pre&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    
+    
+    
+  </div>
+</main>
+</body>
+</html>  

@@ -1,0 +1,21 @@
+{
+  "components": {
+    "advanced-with-dndkit": {
+      "id": "advanced-with-dndkit",
+      "name": "createEditor",
+      "path": "./stories/advanced/With DndKit.stories.tsx",
+      "import": "import { createEditor } from 'editate';\nimport { DragDropProvider, DragOverlay } from '@dnd-kit/react';",
+      "stories": {
+        "advanced-with-dndkit--with-dnd-kit": {
+          "id": "advanced-with-dndkit--with-dnd-kit",
+          "name": "With Dnd Kit",
+          "snippet": "const WithDndKit = () => (\n  <DragDropProvider>\n    <BlockEditor />\n  </DragDropProvider>\n);",
+          "template": [
+            "const WithDndKit = () => (\n  <DragDropProvider>\n    <BlockEditor />\n  </DragDropProvider>\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

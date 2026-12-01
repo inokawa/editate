@@ -1,0 +1,196 @@
+{
+  "v": 1,
+  "components": {
+    "basics-structured": {
+      "id": "basics-structured",
+      "name": "createEditor",
+      "description": "A function to initialize {@link Editor}.",
+      "docgen": {
+        "$ref": "../services/core/docgen/basics-structured.json#/components/basics-structured"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/basics-structured.json#/components/basics-structured"
+      }
+    },
+    "basics-plain": {
+      "id": "basics-plain",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/basics-plain.json#/components/basics-plain"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/basics-plain.json#/components/basics-plain"
+      }
+    },
+    "advanced-promptbox": {
+      "id": "advanced-promptbox",
+      "name": "createEditor",
+      "description": "A function to initialize {@link Editor}.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-promptbox.json#/components/advanced-promptbox"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-promptbox.json#/components/advanced-promptbox"
+      }
+    },
+    "advanced-segmenter": {
+      "id": "advanced-segmenter",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-segmenter.json#/components/advanced-segmenter"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-segmenter.json#/components/advanced-segmenter"
+      }
+    },
+    "advanced-with-aisdk": {
+      "id": "advanced-with-aisdk",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-aisdk.json#/components/advanced-with-aisdk"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-aisdk.json#/components/advanced-with-aisdk"
+      }
+    },
+    "advanced-with-diff": {
+      "id": "advanced-with-diff",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-diff.json#/components/advanced-with-diff"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-diff.json#/components/advanced-with-diff"
+      }
+    },
+    "advanced-with-dndkit": {
+      "id": "advanced-with-dndkit",
+      "name": "createEditor",
+      "description": "A function to initialize {@link Editor}.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-dndkit.json#/components/advanced-with-dndkit"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-dndkit.json#/components/advanced-with-dndkit"
+      }
+    },
+    "advanced-with-kuromojin": {
+      "id": "advanced-with-kuromojin",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-kuromojin.json#/components/advanced-with-kuromojin"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-kuromojin.json#/components/advanced-with-kuromojin"
+      }
+    },
+    "advanced-with-linkifyjs": {
+      "id": "advanced-with-linkifyjs",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-linkifyjs.json#/components/advanced-with-linkifyjs"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-linkifyjs.json#/components/advanced-with-linkifyjs"
+      }
+    },
+    "advanced-with-nodeemoji": {
+      "id": "advanced-with-nodeemoji",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-nodeemoji.json#/components/advanced-with-nodeemoji"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-nodeemoji.json#/components/advanced-with-nodeemoji"
+      }
+    },
+    "advanced-with-pretext": {
+      "id": "advanced-with-pretext",
+      "name": "createEditor",
+      "description": "A function to initialize {@link Editor}.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-pretext.json#/components/advanced-with-pretext"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-pretext.json#/components/advanced-with-pretext"
+      }
+    },
+    "advanced-with-prism": {
+      "id": "advanced-with-prism",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-prism.json#/components/advanced-with-prism"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-prism.json#/components/advanced-with-prism"
+      }
+    },
+    "advanced-with-remark": {
+      "id": "advanced-with-remark",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-remark.json#/components/advanced-with-remark"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-remark.json#/components/advanced-with-remark"
+      }
+    },
+    "advanced-with-shiki": {
+      "id": "advanced-with-shiki",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-shiki.json#/components/advanced-with-shiki"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-shiki.json#/components/advanced-with-shiki"
+      }
+    },
+    "advanced-with-stoneengine": {
+      "id": "advanced-with-stoneengine",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-stoneengine.json#/components/advanced-with-stoneengine"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-stoneengine.json#/components/advanced-with-stoneengine"
+      }
+    },
+    "advanced-with-textlint": {
+      "id": "advanced-with-textlint",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/advanced-with-textlint.json#/components/advanced-with-textlint"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/advanced-with-textlint.json#/components/advanced-with-textlint"
+      }
+    },
+    "repro-composition": {
+      "id": "repro-composition",
+      "name": "createPlainEditor",
+      "description": "A function to initialize editor with plaintext.",
+      "docgen": {
+        "$ref": "../services/core/docgen/repro-composition.json#/components/repro-composition"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/repro-composition.json#/components/repro-composition"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}

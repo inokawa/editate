@@ -1,0 +1,237 @@
+{
+  "components": {
+    "advanced-with-dndkit": {
+      "id": "advanced-with-dndkit",
+      "path": "./stories/advanced/With DndKit.stories.tsx",
+      "name": "createEditor",
+      "description": "A function to initialize {@link Editor}.",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "createEditor",
+        "exportName": "createEditor",
+        "filePath": "src/index.ts",
+        "props": {
+          "schema": {
+            "name": "schema",
+            "required": false,
+            "type": {
+              "name": "S"
+            },
+            "description": "Optional [Standard Schema](https://github.com/standard-schema/standard-schema) to validate unsafe edits.",
+            "defaultValue": null,
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "doc": {
+            "name": "doc",
+            "required": true,
+            "type": {
+              "name": "DocNode"
+            },
+            "description": "Initial document.",
+            "defaultValue": null,
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "readonly": {
+            "name": "readonly",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "The state editable or not.",
+            "defaultValue": {
+              "value": "false"
+            },
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "isBlock": {
+            "name": "isBlock",
+            "required": false,
+            "type": {
+              "name": "(node: HTMLElement) => boolean"
+            },
+            "description": "TODO",
+            "defaultValue": {
+              "value": "(node: Element): boolean => {\n  return SINGLE_LINE_CONTAINER_NAMES.has(node.tagName);\n}"
+            },
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "onWarn": {
+            "name": "onWarn",
+            "required": false,
+            "type": {
+              "name": "(message: string) => void"
+            },
+            "description": "Callback invoked when errors happen.",
+            "defaultValue": {
+              "value": "console.warn"
+            },
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          },
+          "onError": {
+            "name": "onError",
+            "required": false,
+            "type": {
+              "name": "(message: string) => never"
+            },
+            "description": "Callback invoked when errors happen.",
+            "defaultValue": {
+              "value": "(message: string): never => {\n  throw new Error(message);\n}"
+            },
+            "parent": {
+              "name": "EditorOptions",
+              "fileName": "src/editor.ts"
+            },
+            "declarations": [
+              {
+                "name": "EditorOptions",
+                "fileName": "src/editor.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "schema": {
+          "name": "schema",
+          "description": "Optional [Standard Schema](https://github.com/standard-schema/standard-schema) to validate unsafe edits.",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "S"
+          },
+          "table": {
+            "type": {
+              "summary": "S"
+            }
+          }
+        },
+        "doc": {
+          "name": "doc",
+          "description": "Initial document.",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "DocNode"
+          },
+          "table": {
+            "type": {
+              "summary": "DocNode"
+            }
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "description": "The state editable or not.",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            }
+          }
+        },
+        "isBlock": {
+          "name": "isBlock",
+          "description": "TODO",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(node: HTMLElement) => boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "(node: HTMLElement) => boolean"
+            },
+            "defaultValue": {
+              "summary": "(node: Element): boolean => {\n  return SINGLE_LINE_CONTAINER_NAMES.has(node.tagName);\n}"
+            }
+          }
+        },
+        "onWarn": {
+          "name": "onWarn",
+          "description": "Callback invoked when errors happen.",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(message: string) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(message: string) => void"
+            },
+            "defaultValue": {
+              "summary": "console.warn"
+            }
+          }
+        },
+        "onError": {
+          "name": "onError",
+          "description": "Callback invoked when errors happen.",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(message: string) => never"
+          },
+          "table": {
+            "type": {
+              "summary": "(message: string) => never"
+            },
+            "defaultValue": {
+              "summary": "(message: string): never => {\n  throw new Error(message);\n}"
+            }
+          }
+        }
+      }
+    }
+  }
+}
