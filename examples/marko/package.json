@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "editate": "0.7.3",
-    "marko": "^6.5.2"
+    "marko": "^6.5.5"
   },
   "devDependencies": {
-    "@marko/type-check": "^3.4.0",
-    "@marko/vite": "^6.1.14",
+    "@marko/type-check": "^3.4.2",
+    "@marko/vite": "^6.1.15",
     "typescript": "^6.0.0",
-    "vite": "^8.3.8"
+    "vite": "^8.4.1"
   }
 }

@@ -10,13 +10,13 @@
   },
   "dependencies": {
     "editate": "0.7.3",
-    "vue": "^3.5.46",
+    "vue": "^3.5.47",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "^6.0.0",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vue-tsc": "3.3.14"
   }
 }
