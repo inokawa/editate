@@ -1,0 +1,1 @@
+import"./qwikloader-IkRFp76p.js";import{S as e,p as t}from"./core.min-CKUX8TBk.js";import{t as n}from"./App-5FY4OxOQ.js";t(document.getElementById(`root`),e(n,null,null,null,3,`vw_0`));
