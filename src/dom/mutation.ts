@@ -45,7 +45,7 @@ export const createMutationObserver = (
       while ((m = records.pop())) {
         if (m.type === "childList") {
           const { target, removedNodes, addedNodes, nextSibling } = m;
-          for (let i = removedNodes.length - 1; i >= 0; i--) {
+          for (let i = 0; i < removedNodes.length; i++) {
             target.insertBefore(removedNodes[i]!, nextSibling);
           }
           for (let i = addedNodes.length - 1; i >= 0; i--) {
