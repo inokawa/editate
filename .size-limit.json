@@ -3,7 +3,7 @@
     "name": "Editor",
     "path": "lib/index.js",
     "import": "{ createEditor }",
-    "limit": "5.85 kB"
+    "limit": "6.1 kB"
   },
   {
     "name": "Total",

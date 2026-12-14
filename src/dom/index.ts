@@ -1,4 +1,11 @@
-import { type TokenType, type Parser, TOKEN_BLOCK } from "./parser.js";
+import {
+  type TokenType,
+  type Parser,
+  TOKEN_BLOCK,
+  TOKEN_SOFT_BREAK,
+  TOKEN_TEXT,
+  TOKEN_VOID,
+} from "./parser.js";
 import type {
   DocNode,
   Range as JsRange,
@@ -281,6 +288,41 @@ export const serializeRange = (
       ? start
       : serializePosition(root, parse, endContainer, endOffset),
   ];
+};
+
+/**
+ * @internal
+ */
+export const readDomText = (root: Element, parse: Parser): string => {
+  return parse(({ _next: next, _domNode: domNode }) => {
+    let text = "";
+    const openBlocks: Element[] = [];
+    let type: TokenType | void;
+    while ((type = next())) {
+      if (type === TOKEN_BLOCK) {
+        const block = domNode<typeof TOKEN_BLOCK>();
+        let popped = false;
+        while (
+          openBlocks.length &&
+          !openBlocks[openBlocks.length - 1]!.contains(block)
+        ) {
+          openBlocks.pop();
+          popped = true;
+        }
+        if (popped) {
+          text += "\n";
+        }
+        openBlocks.push(block);
+      } else if (type === TOKEN_TEXT) {
+        text += domNode<typeof TOKEN_TEXT>().data;
+      } else if (type === TOKEN_SOFT_BREAK) {
+        text += "\n";
+      } else if (type === TOKEN_VOID) {
+        text += "\0";
+      }
+    }
+    return text;
+  }, root);
 };
 
 /**

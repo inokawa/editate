@@ -7,11 +7,12 @@ import {
   getDOMSelection,
   getSelectionRangeInEditor,
   defaultIsBlockNode,
+  readDomText,
   serializeRange,
 } from "./dom/index.js";
 import { createMutationObserver } from "./dom/mutation.js";
-import type { DocNode, Fragment, Selection } from "./doc/types.js";
-import { isFunction, isString, microtask } from "./utils.js";
+import type { DocNode, Fragment, Range, Selection } from "./doc/types.js";
+import { isFunction, isString, max, microtask, min } from "./utils.js";
 import { domSelectionToSelection, positionToOffset } from "./doc/node.js";
 import {
   applyOperation,
@@ -486,6 +487,7 @@ export const createEditor = <
 
       let disposed = false;
       let inputTransaction: [Operation[], Selection] | null = null;
+      let nativeInput: [string, Range] | null = null;
       let isComposing = false;
       let hasFocus = false;
       let isDragging = false;
@@ -579,6 +581,48 @@ export const createEditor = <
       };
 
       const flushInput = () => {
+        if (nativeInput) {
+          const [beforeText, beforeRange] = nativeInput;
+          nativeInput = null;
+          const afterText = readDomText(element, parser);
+          if (beforeText !== afterText) {
+            let start = 0;
+            const maxPrefix = min(
+              beforeText.length,
+              afterText.length,
+              beforeRange[0],
+            );
+            while (
+              start < maxPrefix &&
+              beforeText[start] === afterText[start]
+            ) {
+              start++;
+            }
+            let beforeEnd = beforeText.length;
+            let afterEnd = afterText.length;
+            const minBeforeEnd = max(start, beforeRange[1]);
+            while (
+              beforeEnd > minBeforeEnd &&
+              afterEnd > start &&
+              beforeText[beforeEnd - 1] === afterText[afterEnd - 1]
+            ) {
+              beforeEnd--;
+              afterEnd--;
+            }
+            const ops: Operation[] = [];
+            if (beforeEnd > start) {
+              ops.push({ type: "delete", range: [start, beforeEnd] });
+            }
+            const inserted = afterText.slice(start, afterEnd);
+            if (inserted) {
+              ops.push({ type: "insert_text", at: start, text: inserted });
+            }
+            if (ops.length) {
+              inputTransaction = [ops, [start, beforeEnd]];
+            }
+          }
+        }
+
         const queue = observer._flush();
 
         observer._record(false);
@@ -624,9 +668,42 @@ export const createEditor = <
         }
       };
       const onBeforeInput = (e: InputEvent) => {
-        e.preventDefault();
+        const flushedNative = !!nativeInput;
+        if (flushedNative) {
+          flushInput();
+        }
 
         const inputType = e.inputType as InputType;
+
+        if (
+          !readonly &&
+          !isComposing &&
+          !inputType &&
+          e.data == null &&
+          !e.dataTransfer
+        ) {
+          // Some platforms (e.g. iOS WebKit dictation) dispatch unclassified
+          // beforeinput events (inputType === "", data === null) that rely on
+          // native DOM mutation to commit text. Calling preventDefault() drops
+          // the text, so record mutations and reconcile on `input`.
+          if (!flushedNative) {
+            syncSelection();
+          }
+          observer._record(true);
+          const domRange = e.getTargetRanges()[0];
+          nativeInput = [
+            readDomText(element, parser),
+            domRange
+              ? domSelectionToSelection(
+                  doc,
+                  serializeRange(element, parser, domRange),
+                )
+              : toRange(selection),
+          ];
+          return;
+        }
+
+        e.preventDefault();
 
         if (inputType.startsWith("format")) {
           // Ignore format inputs from document.execCommand() or shortcuts like mod+b.
@@ -641,7 +718,7 @@ export const createEditor = <
           // Unfortunately, input events related to composition are not cancellable.
           // So we record mutations to DOM and revert them after composition ended.
           observer._record(true);
-        } else {
+        } else if (!flushedNative) {
           syncSelection();
         }
 
